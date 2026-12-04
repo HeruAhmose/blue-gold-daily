@@ -76,6 +76,51 @@ jobs:
             echo "::error::Main-tree scanner execution failed with exit code $current."
             exit "$current"
           fi
+          # Encrypt location-only metadata before it leaves the runner.
+          if [ "$TARGET_REPO" = "QueenCalifia-CyberAI" ]; then
+            cat > "$work/recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIELzCCApegAwIBAgIUekWHhhQjFGXDy2SANB5KhLZAt2swDQYJKoZIhvcNAQEL
+          BQAwJzElMCMGA1UEAwwcUUMgcmVkYWN0ZWQgcmVwb3J0IHJlY2lwaWVudDAeFw0y
+          NjEyMDQwMTQyNTlaFw0yNjEyMTEwMTQyNTlaMCcxJTAjBgNVBAMMHFFDIHJlZGFj
+          dGVkIHJlcG9ydCByZWNpcGllbnQwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGK
+          AoIBgQDU0jWMEv+l30E4rbwt6hDosAnD4gkRpuWteVDvBSTkE2niMcYmsdHU8JjV
+          LiYpZVWPWCW9ibjG2+wsfhqQBeLARBtPYeVC1TkfshFxOYz/bl73wh/8Dpu2SWil
+          H9Yc37vvr8fz/ReFb0uCHPq9+gN7Y1PJtxhufpDS45wTA10NKt4sEKqBHzQz1IgP
+          DBA30eagMCPmUnUD7ZAWpLfXRV0mT43lMr7XyiZgHOqH3THCppnTM4mCmjLS4D7u
+          ojSs5KSOEsgtmp1mXF69stIpH/IPW2n5sahvOaZQ+1tmISbycscwH9gKZXWD/1wz
+          ptGW1Rlkehe+jWuWmqX0I8fiuILMhf6v9lTQiKcMMA9LL7D2Zn1jjE14firlW1Kq
+          lZpSDSdG0bxX/iLZMETEJ2a+11AHCtthZQA+BK4TRbSNmY8tEuW6yXucapouebWA
+          hRrKUEKM67XB3xzXiT/vgUDu6cv08IGyaKVYvaKIW+mQyvFMhpdiSIr7HJjLzAgp
+          G7pB9UsCAwEAAaNTMFEwHQYDVR0OBBYEFG7X2fZKDyDf+dzXWsCUuWlpCJ3wMB8G
+          A1UdIwQYMBaAFG7X2fZKDyDf+dzXWsCUuWlpCJ3wMA8GA1UdEwEB/wQFMAMBAf8w
+          DQYJKoZIhvcNAQELBQADggGBALr4o8x6PrqCztoXAnc3Q7lOYduOkCV/DztENdlH
+          OZkSjTbqHf/8y4pQYt1QQKGpBB+SWWZPxch0YKtOk5bTgbqIdMo1Njiao5JC4FR7
+          5IpHmJtAiFUih/umR5jPhd2arsLOsVnHBJ4uiPqZk26rp/OdcVcUr1Ok+6XZiMjX
+          ZkPlc27YQmquWCxW3vgxDdKSD7qa0QagFev+3Q16TX6/I4D0sSL/pO15vvjkFJEg
+          piTvXe+biAMHqlNpcgMyhK365FbgL2VMyftxbGmT12kxPBlORXW6OmL7UVcQz1gO
+          dRNR8kFPfVGuklhfp6Wd0uPCUEcyTvOHkMDmACOKjFFXZxOoJvP/ujKIAgYh00KR
+          pNfVZ6ftghd+g6hg/xmE1v1wFBVboQ4nbphhM8BEyyjkFw7qR+KRTeUk3dQiCeti
+          r3tC+CAtA94ZMVXD8wKWVaSt1XI3HBr69iVCRzSb1/89CUp4H+3DpanHAiz9JeeB
+          Thnn+XWEqT9DMMJTh5AygFLKgg==
+          -----END CERTIFICATE-----
+          CERT
+            python - "$work" <<'PY'
+          import json, pathlib, subprocess, sys
+          root = pathlib.Path(sys.argv[1])
+          report = root / "main-findings.json"
+          findings = json.loads(report.read_text()) if report.exists() else []
+          fields = ("RuleID", "File", "StartLine", "EndLine", "StartColumn", "EndColumn")
+          result = {"repository": "HeruAhmose/QueenCalifia-CyberAI",
+                    "commit": subprocess.check_output(["git", "-C", str(root/"repo"), "rev-parse", "refs/heads/main"], text=True).strip(),
+                    "findings": [{k: item.get(k) for k in fields} for item in findings]}
+          (root/"locations.json").write_text(json.dumps(result))
+          PY
+            openssl cms -encrypt -binary -aes-256-gcm -in "$work/locations.json" \
+              -outform DER -out "$RUNNER_TEMP/qc-location-report.cms" "$work/recipient.pem"
+            test -s "$RUNNER_TEMP/qc-location-report.cms"
+            echo "Encrypted location-only report prepared; no credential values included."
+          fi
           # Classify contexts locally; never print source lines, paths, hashes, or values.
           if [ "$result" -eq 10 ] || [ "$current" -eq 10 ]; then
             python - "$work" <<'PY'
@@ -131,6 +176,15 @@ jobs:
             exit 10
           fi
           echo "Gitleaks completed: no findings in either scope."
+
+      - name: Upload encrypted Queen Califia location metadata
+        if: always() && matrix.repo == 'QueenCalifia-CyberAI'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: qc-encrypted-location-report
+          path: ${{ runner.temp }}/qc-location-report.cms
+          if-no-files-found: error
+          retention-days: 1
 
   public-endpoint-probes:
     if: github.head_ref == 'security/portfolio-assurance-20261203'
