@@ -48,15 +48,39 @@ jobs:
             > "$work/scan.log" 2>&1
           result=$?
           set -e
-          if [ "$result" -eq 10 ]; then
-            python -c 'import json,sys; print("Potential secret findings:", len(json.load(open(sys.argv[1]))))' "$work/findings.json"
-            echo "::error::Potential secret findings require private review and possible rotation."
-          elif [ "$result" -eq 0 ]; then
-            echo "Gitleaks completed: no findings."
-          else
-            echo "::error::Secret scanner execution failed with exit code $result."
+          if [ "$result" -ne 0 ] && [ "$result" -ne 10 ]; then
+            echo "::error::History scanner execution failed with exit code $result."
+            exit "$result"
           fi
-          exit "$result"
+          if [ "$result" -eq 10 ]; then
+            python -c 'import collections,json,re,sys; a=json.load(open(sys.argv[1])); print("Historical findings:",len(a)); print("Rule counts:",json.dumps(dict(collections.Counter(x["RuleID"] if re.fullmatch(r"[a-zA-Z0-9_-]{1,100}",x.get("RuleID","")) else "other" for x in a)),sort_keys=True))' "$work/findings.json"
+          else
+            echo "Historical findings: 0"
+          fi
+          mkdir "$work/main-tree"
+          git -C "$work/repo" archive refs/heads/main | tar -x -C "$work/main-tree"
+          set +e
+          docker run --rm --network none --read-only --user "$(id -u):$(id -g)" \
+            -v "$work:/audit:rw" -w /audit "$SCANNER" dir \
+            --config /audit/config.toml --gitleaks-ignore-path /audit/.gitleaksignore \
+            --ignore-gitleaks-allow --redact=100 --exit-code 10 \
+            --report-format json --report-path /audit/main-findings.json /audit/main-tree \
+            > "$work/main-scan.log" 2>&1
+          current=$?
+          set -e
+          if [ "$current" -eq 10 ]; then
+            python -c 'import collections,json,re,sys; a=json.load(open(sys.argv[1])); print("Current main-tree findings:",len(a)); print("Current rule counts:",json.dumps(dict(collections.Counter(x["RuleID"] if re.fullmatch(r"[a-zA-Z0-9_-]{1,100}",x.get("RuleID","")) else "other" for x in a)),sort_keys=True))' "$work/main-findings.json"
+          elif [ "$current" -eq 0 ]; then
+            echo "Current main-tree findings: 0"
+          else
+            echo "::error::Main-tree scanner execution failed with exit code $current."
+            exit "$current"
+          fi
+          if [ "$result" -eq 10 ] || [ "$current" -eq 10 ]; then
+            echo "::error::Potential secret findings require private review and possible rotation."
+            exit 10
+          fi
+          echo "Gitleaks completed: no findings in either scope."
 
   public-endpoint-probes:
     if: github.head_ref == 'security/portfolio-assurance-20261203'
@@ -71,6 +95,7 @@ jobs:
           for url in \
             https://bluegolddaily.com/ \
             https://www.bluegolddaily.com/ \
+            https://heruahmose.github.io/blue-gold-daily/ \
             https://heruahmose.github.io/blue-gold-daily/deploy-commit.txt \
             https://qc.tamerian-materials.com/healthz \
             https://queencalifia-cyberai.onrender.com/healthz \
