@@ -1,0 +1,92 @@
+name: Portfolio assurance evidence
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-history-secret-scan:
+    if: github.head_ref == 'security/portfolio-assurance-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        repo:
+          - QueenCalifia-CyberAI
+          - techbridge-collective
+          - tamerian-materials
+          - peoples-portfolio
+          - blue-gold-daily
+          - trai-portfolio
+    env:
+      TARGET_REPO: ${{ matrix.repo }}
+      SCANNER: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    steps:
+      - name: Scan public branch and tag history without publishing secret material
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          git clone --bare --no-local "https://github.com/HeruAhmose/${TARGET_REPO}.git" "$work/repo"
+          git -C "$work/repo" rev-parse refs/heads/main
+          printf '[extend]\nuseDefault = true\n' > "$work/config.toml"
+          touch "$work/.gitleaksignore"
+          docker pull "$SCANNER"
+          set +e
+          docker run --rm --network none --read-only --user "$(id -u):$(id -g)" \
+            -v "$work:/audit:rw" -w /audit "$SCANNER" git \
+            --config /audit/config.toml --gitleaks-ignore-path /audit/.gitleaksignore \
+            --ignore-gitleaks-allow --log-opts="--all" --redact=100 --exit-code 10 \
+            --report-format json --report-path /audit/findings.json /audit/repo \
+            > "$work/scan.log" 2>&1
+          result=$?
+          set -e
+          if [ "$result" -eq 10 ]; then
+            python -c 'import json,sys; print("Potential secret findings:", len(json.load(open(sys.argv[1]))))' "$work/findings.json"
+            echo "::error::Potential secret findings require private review and possible rotation."
+          elif [ "$result" -eq 0 ]; then
+            echo "Gitleaks completed: no findings."
+          else
+            echo "::error::Secret scanner execution failed with exit code $result."
+          fi
+          exit "$result"
+
+  public-endpoint-probes:
+    if: github.head_ref == 'security/portfolio-assurance-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify DNS, TLS and HTTP without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for url in \
+            https://bluegolddaily.com/ \
+            https://www.bluegolddaily.com/ \
+            https://heruahmose.github.io/blue-gold-daily/deploy-commit.txt \
+            https://qc.tamerian-materials.com/healthz \
+            https://queencalifia-cyberai.onrender.com/healthz \
+            https://heruahmose.github.io/QueenCalifia-CyberAI/ \
+            https://heruahmose.github.io/peoples-portfolio/ \
+            https://heruahmose.github.io/trai-portfolio/ \
+            https://techbridge-collective.org/ \
+            https://tamerian-materials.com/; do
+            host="${url#https://}"
+            host="${host%%/*}"
+            echo "Checking $url"
+            if getent ahosts "$host" >/dev/null; then echo "DNS: resolved"; else echo "DNS: unresolved"; failed=1; fi
+            if ! curl --fail --silent --show-error --location --max-redirs 5 \
+              --proto '=https' --proto-redir '=https' --connect-timeout 8 --max-time 25 \
+              --output /dev/null --write-out 'HTTP=%{http_code} TLS_verify=%{ssl_verify_result}\n' "$url"; then
+              failed=1
+            fi
+          done
+          exit "$failed"
