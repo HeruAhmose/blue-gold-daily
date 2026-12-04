@@ -77,7 +77,7 @@ jobs:
             exit "$current"
           fi
           # Encrypt location-only metadata before it leaves the runner.
-          if [ "$TARGET_REPO" = "QueenCalifia-CyberAI" ]; then
+          if [ "$TARGET_REPO" = "QueenCalifia-CyberAI" ] || [ "$TARGET_REPO" = "techbridge-collective" ]; then
             cat > "$work/recipient.pem" <<'CERT'
           -----BEGIN CERTIFICATE-----
           MIIELzCCApegAwIBAgIUekWHhhQjFGXDy2SANB5KhLZAt2swDQYJKoZIhvcNAQEL
@@ -108,12 +108,27 @@ jobs:
             python - "$work" <<'PY'
           import json, pathlib, subprocess, sys
           root = pathlib.Path(sys.argv[1])
-          report = root / "main-findings.json"
-          findings = json.loads(report.read_text()) if report.exists() else []
+          import os, re
+          target = os.environ["TARGET_REPO"]
+          assert target in {"QueenCalifia-CyberAI", "techbridge-collective"}
           fields = ("RuleID", "File", "StartLine", "EndLine", "StartColumn", "EndColumn")
-          result = {"repository": "HeruAhmose/QueenCalifia-CyberAI",
-                    "commit": subprocess.check_output(["git", "-C", str(root/"repo"), "rev-parse", "refs/heads/main"], text=True).strip(),
-                    "findings": [{k: item.get(k) for k in fields} for item in findings]}
+          def locations(name, historical):
+              report = root / name
+              items = json.loads(report.read_text()) if report.exists() else []
+              output = []
+              for item in items:
+                  row = {k: item.get(k) for k in fields}
+                  if historical:
+                      commit = item.get("Commit", "")
+                      if not re.fullmatch(r"[0-9a-f]{40,64}", commit):
+                          raise ValueError("Invalid historical commit identifier")
+                      row["Commit"] = commit
+                  output.append(row)
+              return output
+          result = {"repository": "HeruAhmose/" + target,
+                    "main_commit": subprocess.check_output(["git", "-C", str(root/"repo"), "rev-parse", "refs/heads/main"], text=True).strip(),
+                    "history": locations("findings.json", True),
+                    "current": locations("main-findings.json", False)}
           (root/"locations.json").write_text(json.dumps(result))
           PY
             openssl cms -encrypt -binary -aes-256-gcm -in "$work/locations.json" \
@@ -177,11 +192,11 @@ jobs:
           fi
           echo "Gitleaks completed: no findings in either scope."
 
-      - name: Upload encrypted Queen Califia location metadata
-        if: always() && matrix.repo == 'QueenCalifia-CyberAI'
+      - name: Upload encrypted history and current location metadata
+        if: always() && (matrix.repo == 'QueenCalifia-CyberAI' || matrix.repo == 'techbridge-collective')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: qc-encrypted-location-report
+          name: encrypted-location-report-${{ matrix.repo }}
           path: ${{ runner.temp }}/qc-location-report.cms
           if-no-files-found: error
           retention-days: 1
