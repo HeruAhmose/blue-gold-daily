@@ -75,16 +75,23 @@ customElements.define('site-nav', class extends HTMLElement{
           '<a class="ext" data-trai-property="trai" href="'+window.PEOPLES_PORTFOLIO+'" target="_blank" rel="noopener">People’s Portfolio ↗</a>'+
         '</div>'+
         '<button class="soundtoggle" type="button" aria-pressed="false" data-bluegold-sound="off">Sound off</button>'+
-        '<button class="navtoggle" aria-expanded="false" aria-controls="navlinks">Menu</button>'+
+        '<button class="navtoggle" type="button" aria-expanded="false" aria-controls="navlinks">Menu</button>'+
       '</nav>';
     var t = this.querySelector('.navtoggle'), l = this.querySelector('.links'), s = this.querySelector('.soundtoggle');
     s.addEventListener('click', function(){
       var next=!TMSound.enabled(); TMSound.setEnabled(next); s.dataset.bluegoldSound=next?'on':'off'; s.setAttribute('aria-pressed',next?'true':'false'); s.textContent=next?'Sound on':'Sound off'; if(next)TMSound.play('enable');
     });
-    t.addEventListener('click', function(){
-      var open = l.classList.toggle('open');
-      t.setAttribute('aria-expanded', open?'true':'false');
-      t.textContent = open ? 'Close' : 'Menu';
+    function setMenu(open){
+      l.classList.toggle('open',open);
+      t.setAttribute('aria-expanded',open?'true':'false');
+      t.textContent=open?'Close':'Menu';
+    }
+    t.addEventListener('click',function(){setMenu(!l.classList.contains('open'));});
+    this.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&l.classList.contains('open')){
+        setMenu(false);
+        t.focus();
+      }
     });
   }
 });

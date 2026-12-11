@@ -112,8 +112,75 @@ try {
     })();
   `,
   });
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await cdp.send("Page.navigate", { url: BASE });
   await sleep(1000);
+
+  async function verifyCinematic(name, expected, expectedWidth, expectedHeight, width, height) {
+    let state;
+    for (let i = 0; i < 40; i++) {
+      state = await cdp.eval("(" + (() => {
+        const image = document.querySelector(".th-art img");
+        const hero = document.querySelector("#threshold");
+        const caption = hero?.querySelector("figcaption");
+        const launcher = document.querySelector(".trai-v5-launcher[data-trai-self='bluegold']");
+        const navLinks = document.querySelector(".nav .links");
+        const navToggle = document.querySelector(".navtoggle");
+        const overlaps = (a,b) => a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        return {
+          launcherReady: !!launcher,
+          captionOccluded: !!overlaps(caption?.getBoundingClientRect(),launcher?.getBoundingClientRect()),
+          navClosed: navLinks ? getComputedStyle(navLinks).display === "none" : false,
+          navExpanded: navToggle?.getAttribute("aria-expanded"),
+          source: image?.currentSrc || "",
+          ready: !!image?.complete && image.naturalWidth > 0,
+          width: image?.naturalWidth,
+          height: image?.naturalHeight,
+          viewportWidth: innerWidth,
+          viewportHeight: innerHeight,
+          overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
+          provenance: hero?.querySelector("figcaption")?.innerText.includes("AI-generated concept illustration"),
+          links: [...(hero?.querySelectorAll("a") || [])].map(link => link.getAttribute("href")),
+          canvases: hero?.querySelectorAll("canvas").length,
+          readyState: document.readyState,
+        };
+      }).toString() + ")()");
+      if (state.ready && state.launcherReady && state.source.endsWith(expected) && state.readyState === "complete") break;
+      await sleep(250);
+    }
+    if (!state?.ready || state.source !== new URL(expected, BASE).href ||
+        state.width !== expectedWidth || state.height !== expectedHeight ||
+        state.viewportWidth !== width || state.viewportHeight !== height ||
+        state.overflow > 1 || !state.provenance || state.canvases !== 0 ||
+        !state.launcherReady || state.captionOccluded ||
+        (name === "mobile" && (!state.navClosed || state.navExpanded !== "false")) ||
+        state.links.join(",") !== "product.html,organism.html") {
+      throw new Error("cinematic " + name + " contract " + JSON.stringify(state));
+    }
+    if (name === "mobile") {
+      const menu = await cdp.eval(`(() => {
+        const toggle = document.querySelector(".navtoggle"), links = document.querySelector(".nav .links");
+        toggle.click();
+        const opened = toggle.getAttribute("aria-expanded") === "true" && getComputedStyle(links).display === "flex";
+        links.querySelector("a").focus();
+        links.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+        return {opened,closed:toggle.getAttribute("aria-expanded")==="false"&&getComputedStyle(links).display==="none",focus:document.activeElement===toggle};
+      })()`);
+      if (!menu.opened || !menu.closed || !menu.focus) throw new Error("mobile menu contract " + JSON.stringify(menu));
+      state.menu = menu;
+    }
+    const screenshot = await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true, captureBeyondViewport: false });
+    const png = Buffer.from(screenshot.data, "base64");
+    if (png.length < 10000 || png.subarray(0,8).toString("hex") !== "89504e470d0a1a0a" ||
+        png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== height) {
+      throw new Error("cinematic screenshot dimensions");
+    }
+    await fs.writeFile("bluegold-cinematic-" + name + ".png", png);
+    console.log("BLUEGOLD_CINEMATIC_" + name.toUpperCase() + "=PASS");
+    return state;
+  }
+
+  const cinematicDesktop = await verifyCinematic("desktop", "assets/cinematic/golden-angle-desktop.webp", 1600, 900, 1440, 1000);
 
   const initial = await cdp.eval(`(() => {
     const button = document.querySelector('[data-bluegold-sound]');
@@ -168,6 +235,8 @@ try {
   if (mutedAfter !== mutedBefore)
     throw new Error(`mute failed ${mutedBefore}->${mutedAfter}`);
 
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   await cdp.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
@@ -179,6 +248,7 @@ try {
       media: matchMedia('(prefers-reduced-motion: reduce)').matches,
       sound: document.querySelector('[data-bluegold-sound]')?.dataset.bluegoldSound,
       rvOpacity: rv ? getComputedStyle(rv).opacity : null,
+      cueAnimation: getComputedStyle(document.querySelector(".cue"), "::after").animationName,
       broken: [...document.images].filter(img => img.complete && img.naturalWidth === 0).map(img => img.src),
       overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)
     };
@@ -187,13 +257,17 @@ try {
     !reduced.media ||
     reduced.sound !== "off" ||
     reduced.rvOpacity !== "1" ||
+    reduced.cueAnimation !== "none" ||
     reduced.broken.length ||
     reduced.overflow > 1
   ) {
     throw new Error(`reduced-motion/layout failed ${JSON.stringify(reduced)}`);
   }
 
+  const cinematicMobile = await verifyCinematic("mobile", "assets/cinematic/golden-angle-mobile.webp", 720, 900, 390, 844);
   const report = {
+    cinematicDesktop,
+    cinematicMobile,
     initial,
     enabled,
     hover: { before, after },
