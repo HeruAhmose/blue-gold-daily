@@ -91,7 +91,16 @@ jobs:
             --remote-debugging-port=9240 --remote-allow-origins='*' \
             --user-data-dir=/tmp/bluegold-cinematic-chrome about:blank >/tmp/bluegold-cinematic-chrome.log 2>&1 &
           browser=$!
-          trap 'kill "$browser" "$server" 2>/dev/null || true' EXIT
+          trap 'kill "$browser" "$server" 2>/dev/null || true; cat /tmp/bluegold-cinematic-chrome.log || true; cat /tmp/bluegold-cinematic-http.log || true' EXIT
+          ready=0
+          for _ in $(seq 1 240); do
+            if curl --fail --silent http://127.0.0.1:4190/ >/dev/null && curl --fail --silent http://127.0.0.1:9240/json/version >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep .25
+          done
+          test "$ready" = 1
           timeout --kill-after=5s 90s npm run audit:experience
 
       - name: Retain cinematic runtime evidence
