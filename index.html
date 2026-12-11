@@ -19,23 +19,40 @@
 <link rel="stylesheet" href="assets/base.css">
 <style>
 
-#threshold{min-height:100svh;display:grid;place-items:center;padding:0;overflow:hidden}
-#field{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-#mark{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:.85}
-.vig{position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 46%,transparent 22%,rgba(8,7,10,.5) 58%,var(--ink) 86%)}
-.th-in{position:relative;z-index:3;text-align:center;padding-inline:var(--gutter);max-width:62rem}
-.th-phi{font-family:var(--display);font-size:clamp(5.5rem,21vw,16rem);line-height:.78;color:var(--gold);
-  margin:0;font-variation-settings:'WONK' 1;text-shadow:0 0 110px rgba(214,163,58,.4)}
-.th-t{font-family:var(--display);font-weight:300;font-size:clamp(1.55rem,4.4vw,3.05rem);
-  line-height:1.04;margin:.4rem 0 1.2rem;letter-spacing:-.02em}
+/* Prologue: one original local concept frame, no animation engine. */
+#threshold{min-height:100svh;display:grid;align-items:center;isolation:isolate;padding:8rem var(--gutter) 6rem;overflow:hidden;background:#080d17}
+.th-art{position:absolute;inset:0;margin:0;overflow:hidden;z-index:0}
+.th-art picture,.th-art img{display:block;width:100%;height:100%}
+.th-art img{object-fit:cover;object-position:64% center}
+.th-art::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,11,19,.98) 0%,rgba(6,11,19,.89) 29%,rgba(6,11,19,.58) 48%,transparent 76%),linear-gradient(0deg,rgba(8,7,10,.78),transparent 28%)}
+.th-art figcaption{position:absolute;z-index:2;right:var(--gutter);bottom:1.6rem;max-width:30rem;padding:.55rem .85rem;color:#f5eddf;background:rgba(6,11,19,.91);font:400 .7rem/1.5 var(--mono);border-left:2px solid var(--gold)}
+.th-in{position:relative;z-index:3;max-width:min(40rem,100%);text-align:left}
+.th-chapter{margin:0 0 1.25rem;color:#f0c463}
+.th-phi{font-family:var(--display);font-weight:400;font-size:clamp(3.4rem,6.8vw,6.7rem);line-height:.94;color:#f5eddf;margin:0 0 1.35rem;letter-spacing:-.045em}
+.th-phi span{color:var(--gold-hot)}
+.th-t{font-family:var(--display);font-weight:300;font-size:clamp(1.5rem,2.8vw,2.5rem);line-height:1.13;margin:0 0 1.25rem;letter-spacing:-.02em;color:#f5eddf}
 .th-t em{font-style:italic;color:var(--gold-hot)}
-.th-s{max-width:46ch;margin:0 auto 2.2rem;color:var(--bone-dim)}
-.cue{position:absolute;bottom:1.8rem;left:50%;transform:translateX(-50%);z-index:3;
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.3em;color:var(--bone-mute)}
-.cue::after{content:'';display:block;width:1px;height:2.4rem;margin:.55rem auto 0;
-  background:linear-gradient(var(--gold),transparent);animation:drip 2.6s ease-in-out infinite}
-@keyframes drip{0%,100%{opacity:.28;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+.th-s{max-width:42ch;margin:0 0 2.2rem;color:#e6dfd3}
+.th-in .btn{background:#d6a33a;color:#08070a;border-color:#d6a33a}
+.th-in .btn:hover{background:#f0c463}
+.th-in .btn.ghost{color:#f5eddf;background:#0a111c;border-color:#887451}
+.th-in .btn.ghost:hover{color:#fff;border-color:#f0c463}
+.cue{position:relative;margin-top:2.4rem;display:inline-flex;align-items:center;gap:.8rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;color:#d9c399}
+.cue::after{content:'';display:block;width:2.5rem;height:1px;background:linear-gradient(var(--gold),transparent);animation:drip 2.6s ease-in-out infinite}
+@keyframes drip{0%,100%{opacity:.28;transform:scaleX(.6)}50%{opacity:1;transform:scaleX(1)}}
+@media(max-width:760px){
+  #threshold{min-height:0;padding:5.6rem 0 0;display:flex;flex-direction:column;align-items:stretch}
+  .th-art{position:relative;inset:auto;aspect-ratio:4/5;max-height:55svh;background:#080d17}
+  .th-art img{object-position:50% 48%}
+  .th-art::after{background:linear-gradient(0deg,rgba(8,7,10,.65),transparent 27%)}
+  .th-art figcaption{right:1rem;left:1rem;bottom:.8rem;max-width:none;font-size:.65rem}
+  .th-in{padding:2rem var(--gutter) 3rem;max-width:none;background:#080d17}
+  .th-phi{font-size:clamp(2.9rem,12vw,4.6rem)}
+  .th-in .btnrow{gap:.65rem}
+  .th-in .btn{padding:.85rem 1.1rem}
+  .cue{margin-top:1.7rem}
+}
+@media(prefers-reduced-motion:reduce){.cue::after{animation:none}}
 .chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
 .chapters a{background:var(--ink);padding:2.1rem 1.8rem;text-decoration:none;display:block;transition:background .35s,transform .35s}
 .chapters a:hover{background:var(--ink-2)}
@@ -54,19 +71,24 @@
 <main id="main">
 
 <section id="threshold">
-  <canvas id="field" aria-hidden="true"></canvas>
-  <canvas id="mark" aria-hidden="true"></canvas>
-  <div class="vig" aria-hidden="true"></div>
+  <figure class="th-art">
+    <picture>
+      <source media="(max-width: 760px)" srcset="assets/cinematic/golden-angle-mobile.webp">
+      <img src="assets/cinematic/golden-angle-desktop.webp" alt="" width="1600" height="900" fetchpriority="high" decoding="async">
+    </picture>
+    <figcaption>AI-generated concept illustration · Not an operating farm or product photograph.</figcaption>
+  </figure>
   <div class="th-in">
-    <h1 class="th-phi"><span class="sr">True Mélange Phi</span><span aria-hidden="true">Φ</span></h1>
+    <p class="eyebrow th-chapter">Prologue · The Golden Angle</p>
+    <h1 class="th-phi">True Mélange <span>Φ</span></h1>
     <p class="th-t display">Cultivated on the <em>golden angle.</em><br>Proven on the bench.</p>
     <p class="th-s">A saffron-hemp biotechnology platform from the Tamerian Renaissance Alliance Initiative. We grow the spice in spirals, and we publish the numbers.</p>
-    <div class="btnrow" style="justify-content:center;margin:0">
+    <div class="btnrow" style="margin:0">
       <a class="btn" href="product.html">See the first release</a>
       <a class="btn ghost" href="organism.html">The architecture</a>
     </div>
+    <div class="cue" aria-hidden="true">137.5°</div>
   </div>
-  <div class="cue" aria-hidden="true">137.5°</div>
 </section>
 
 <hr class="rule">
@@ -118,15 +140,7 @@
 <site-footer></site-footer>
 
 <script src="assets/site.js"></script>
-<script>
 
-TMField(document.getElementById('field'),{amp:.85});
-var ph = TMPhyllo(document.getElementById('mark'),{count:520,scale:.92,progress:.4});
-addEventListener('scroll',function(){
-  ph.setProgress(Math.min(1,.4+scrollY/innerHeight));
-},{passive:true});
-
-</script>
 
   <script src="shared/trai-organism-v5.js" data-trai-world="bluegold" data-trai-static="true" defer></script>
 </body>

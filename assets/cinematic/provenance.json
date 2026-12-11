@@ -1,0 +1,26 @@
+{
+  "chapter": "The Golden Angle",
+  "classification": "AI-generated conceptual illustration, not an operating farm or product photograph",
+  "source": {
+    "generation_id": "56ae2333-91fb-40d5-9d96-a2a41671cc8c",
+    "width": 1672,
+    "height": 941
+  },
+  "derivatives": [
+    {
+      "path": "assets/cinematic/golden-angle-desktop.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 145528,
+      "sha256": "aaae4653d16314d862670cdbe700a50d23dd995117d9d63a8b8cc637b4a4b295"
+    },
+    {
+      "path": "assets/cinematic/golden-angle-mobile.webp",
+      "width": 720,
+      "height": 900,
+      "bytes": 98252,
+      "sha256": "3e3e0ac50d65f839c225ee497347c54b37c6bb039535bb079d3c92f7ab98915a"
+    }
+  ],
+  "delivery": "Responsive local WebP; source-generated art, not native 4K photography"
+}
