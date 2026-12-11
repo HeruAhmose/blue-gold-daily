@@ -98,11 +98,17 @@ hr.rule{height:1px;background:var(--rule);border:0;margin:0}
 .soundtoggle:hover,.soundtoggle[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .navtoggle{display:none;color:var(--bone)}
 @media(max-width:900px){
-  .nav .links{position:fixed;inset:var(--trai-eco-h,0) 0 0 0;background:var(--ink);flex-direction:column;justify-content:center;
-    gap:1.6rem;transform:translateY(-100%);transition:transform .5s var(--ease);z-index:-1}
-  .nav .links.open{transform:none}
-  .nav .links a{font-size:.9rem;letter-spacing:.2em}
-  .navtoggle{display:block}
+  .nav{gap:.55rem;background:var(--ink)}
+  .nav .links{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 5rem);overflow-y:auto;background:var(--ink);flex-direction:column;justify-content:flex-start;
+    gap:1rem;padding:1.5rem var(--gutter);border-bottom:1px solid var(--rule);z-index:1}
+  .nav .links.open{display:flex}
+  .nav .links a{font-size:.9rem;letter-spacing:.14em}
+  .navtoggle{display:block;flex:none}
+  .soundtoggle{flex:none}
+  .nav .brand{min-width:0}
+  .nav .brand span{letter-spacing:.12em}
+  body .trai-v5-launcher[data-trai-self="bluegold"]{width:44px;height:44px;padding:0;justify-content:center;gap:0}
+  body .trai-v5-launcher[data-trai-self="bluegold"] .trai-v5-launcher__copy{display:none}
 }
 
 /* ---- footer ---- */

@@ -122,7 +122,16 @@ try {
       state = await cdp.eval("(" + (() => {
         const image = document.querySelector(".th-art img");
         const hero = document.querySelector("#threshold");
+        const caption = hero?.querySelector("figcaption");
+        const launcher = document.querySelector(".trai-v5-launcher[data-trai-self='bluegold']");
+        const navLinks = document.querySelector(".nav .links");
+        const navToggle = document.querySelector(".navtoggle");
+        const overlaps = (a,b) => a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
         return {
+          launcherReady: !!launcher,
+          captionOccluded: !!overlaps(caption?.getBoundingClientRect(),launcher?.getBoundingClientRect()),
+          navClosed: navLinks ? getComputedStyle(navLinks).display === "none" : false,
+          navExpanded: navToggle?.getAttribute("aria-expanded"),
           source: image?.currentSrc || "",
           ready: !!image?.complete && image.naturalWidth > 0,
           width: image?.naturalWidth,
@@ -136,15 +145,29 @@ try {
           readyState: document.readyState,
         };
       }).toString() + ")()");
-      if (state.ready && state.source.endsWith(expected) && state.readyState === "complete") break;
+      if (state.ready && state.launcherReady && state.source.endsWith(expected) && state.readyState === "complete") break;
       await sleep(250);
     }
     if (!state?.ready || state.source !== new URL(expected, BASE).href ||
         state.width !== expectedWidth || state.height !== expectedHeight ||
         state.viewportWidth !== width || state.viewportHeight !== height ||
         state.overflow > 1 || !state.provenance || state.canvases !== 0 ||
+        !state.launcherReady || state.captionOccluded ||
+        (name === "mobile" && (!state.navClosed || state.navExpanded !== "false")) ||
         state.links.join(",") !== "product.html,organism.html") {
       throw new Error("cinematic " + name + " contract " + JSON.stringify(state));
+    }
+    if (name === "mobile") {
+      const menu = await cdp.eval(`(() => {
+        const toggle = document.querySelector(".navtoggle"), links = document.querySelector(".nav .links");
+        toggle.click();
+        const opened = toggle.getAttribute("aria-expanded") === "true" && getComputedStyle(links).display === "flex";
+        links.querySelector("a").focus();
+        links.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+        return {opened,closed:toggle.getAttribute("aria-expanded")==="false"&&getComputedStyle(links).display==="none",focus:document.activeElement===toggle};
+      })()`);
+      if (!menu.opened || !menu.closed || !menu.focus) throw new Error("mobile menu contract " + JSON.stringify(menu));
+      state.menu = menu;
     }
     const screenshot = await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true, captureBeyondViewport: false });
     const png = Buffer.from(screenshot.data, "base64");
