@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$SITE_URL" ]; then
-            echo "::warning::SITE_URL repository variable is not set; building with the placeholder domain."
+            echo "::notice::SITE_URL repository variable is not set; building with the public Pages fallback."
           fi
           npm run build
           npm run check:truth -- --dist
