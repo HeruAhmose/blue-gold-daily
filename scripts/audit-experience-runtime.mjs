@@ -265,9 +265,66 @@ try {
   }
 
   const cinematicMobile = await verifyCinematic("mobile", "assets/cinematic/golden-angle-mobile.webp", 720, 900, 390, 844);
+  async function verifyProduct(name, width, height) {
+    const mobile = name === "mobile";
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
+    await cdp.send("Page.navigate", { url: BASE + "product.html" });
+    let ready = false;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      try {
+        ready = await cdp.eval('document.readyState === "complete" && !!document.querySelector("[data-product-concept] img") && !!document.querySelector(".trai-v5-launcher")');
+      } catch {}
+      if (ready) break;
+      await sleep(250);
+    }
+    if (!ready) throw new Error("product DOM readiness");
+    await cdp.eval(`(async () => {
+      const figure = document.querySelector("[data-product-concept]");
+      await figure.querySelector("img").decode();
+      figure.scrollIntoView({block:"center",behavior:"instant"});
+      return true;
+    })()`);
+    await sleep(400);
+    const state = await cdp.eval(`(() => {
+      const figure = document.querySelector("[data-product-concept]");
+      const img = figure.querySelector("img");
+      const caption = figure.querySelector("figcaption");
+      const r = caption.getBoundingClientRect();
+      const rect = img.getBoundingClientRect();
+      const captionVisible = r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && r.width > 0 && r.height > 0;
+      const captionClear = captionVisible && [.1,.5,.9].every(x => [.25,.75].every(y => caption.contains(document.elementFromPoint(r.left+r.width*x,r.top+r.height*y))));
+      return { source: img.currentSrc, ready: img.complete && img.naturalWidth > 0, width: img.naturalWidth, height: img.naturalHeight, imageWidth: rect.width, imageHeight: rect.height, captionClear, caption: caption.innerText, overflow: Math.max(0, document.documentElement.scrollWidth-document.documentElement.clientWidth), viewportWidth: innerWidth, viewportHeight: innerHeight };
+    })()`);
+    const png = Buffer.from((await cdp.send("Page.captureScreenshot", { format:"png",fromSurface:true,captureBeyondViewport:false })).data,"base64");
+    if (png.length < 10000 || png.subarray(0,8).toString("hex") !== "89504e470d0a1a0a" || png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== height) throw new Error("product screenshot dimensions");
+    await fs.writeFile("bluegold-product-" + name + ".png",png);
+    if (!state.ready || state.source !== new URL("assets/cinematic/blue-gold-product-concept-r19.webp",BASE).href || state.width !== 1672 || state.height !== 941 || Math.abs(state.imageHeight - state.imageWidth * 941 / 1672) > 2 || state.overflow > 1 || !state.captionClear || !state.caption.includes("Not a photograph of a manufactured product or a tested formulation.") || state.viewportWidth !== width || state.viewportHeight !== height) throw new Error("product " + name + " contract " + JSON.stringify(state));
+    const veil = await cdp.eval(`(() => {
+      const range = document.getElementById("veilRange");
+      const layer = document.getElementById("veilLayer");
+      const label = document.getElementById("veilPct");
+      const prior = range.value;
+      range.value = "75";
+      range.dispatchEvent(new Event("input",{bubbles:true}));
+      const result = label.textContent === "75" && Number(layer.style.opacity) === .75;
+      range.value = prior;
+      range.dispatchEvent(new Event("input",{bubbles:true}));
+      return result;
+    })()`);
+    if (!veil) throw new Error("product color veil interaction");
+    state.veilInteraction = veil;
+    console.log("BLUEGOLD_PRODUCT_" + name.toUpperCase() + "=PASS");
+    return state;
+  }
+
+  const productMobile = await verifyProduct("mobile",390,844);
+  const productDesktop = await verifyProduct("desktop",1440,1000);
   const report = {
     cinematicDesktop,
     cinematicMobile,
+    productDesktop,
+    productMobile,
     initial,
     enabled,
     hover: { before, after },

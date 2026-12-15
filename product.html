@@ -21,16 +21,11 @@
 
 .can-stage{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,5rem);align-items:center}
 @media(max-width:900px){.can-stage{grid-template-columns:1fr}}
-.can{position:relative;aspect-ratio:3/5;max-width:19rem;width:100%;margin-inline:auto;
-  border-radius:1.6rem/1.05rem;overflow:hidden;
-  background:linear-gradient(172deg,#16336B 0%,#2B5CA8 18%,#4E76B4 32%,#D6A33A 54%,#F0C463 66%,#A8431F 88%,#2A1206 100%);
-  box-shadow:0 44px 100px -34px rgba(43,92,168,.55),inset 0 0 0 1px rgba(237,230,216,.14)}
-.can::before{content:'';position:absolute;inset:0;background:linear-gradient(104deg,transparent 36%,rgba(255,255,255,.24) 46%,transparent 55%)}
-.can::after{content:'';position:absolute;inset:0;opacity:.45;
-  background:repeating-linear-gradient(90deg,rgba(0,0,0,.15) 0 1px,transparent 1px 7px)}
-.can .lab{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:2;color:#0B0A12}
-.can .lab b{font-family:var(--display);font-size:3.3rem;line-height:1;font-weight:400;text-shadow:0 1px 0 rgba(255,255,255,.35)}
-.can .lab span{display:block;font-family:var(--mono);font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;margin-top:.5rem}
+.product-art{margin:0;min-width:0;border:1px solid rgba(214,163,58,.34);background:#10131b}
+.product-art img{display:block;width:100%;height:auto}
+.product-art figcaption{padding:.9rem 1rem;border-left:2px solid var(--gold);color:#f5eddf;font:400 .72rem/1.55 var(--mono);background:#10131b}
+.product-art .packaging-spec{display:block;margin-top:.55rem;color:#d9c399;font-size:.68rem}
+@media(min-width:901px){.can-stage{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}}
 .veil-stage{position:relative;aspect-ratio:16/9;border:1px solid var(--rule);overflow:hidden;
   background:radial-gradient(circle at 50% 55%,#F0C463 0%,#D6A33A 25%,#A8431F 57%,#3A1608 100%)}
 .veil-layer{position:absolute;inset:0;mix-blend-mode:multiply;transition:opacity .1s linear;
@@ -63,12 +58,12 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 
 <section>
   <div class="wrap can-stage">
-    <div class="rv">
-      <div class="can" role="img" aria-label="Blue-Gold Daily can, blue fading into saffron gold">
-        <div class="lab"><b>Φ</b><span>Blue-Gold Daily</span></div>
-      </div>
-      <p class="spec" style="text-align:center;margin-top:1.4rem">12 FL OZ · 355 mL · SLEEK ALUMINIUM</p>
-    </div>
+    <figure class="product-art" data-product-concept="true">
+      <img src="assets/cinematic/blue-gold-product-concept-r19.webp" alt="Imagined cobalt-to-gold aluminum can beside amber tea, saffron threads and butterfly pea flowers" width="1672" height="941" fetchpriority="high" decoding="async">
+      <figcaption>AI-generated packaging and beverage concept · Not a photograph of a manufactured product or a tested formulation.
+        <span class="packaging-spec">PROPOSED PACKAGING · 12 FL OZ · 355 mL · SLEEK ALUMINIUM</span>
+      </figcaption>
+    </figure>
     <div class="rv">
       <div class="rows">
         <div class="kv"><span class="k">28 mg</span><span class="v">Saffron extract<small>Affron® from Pharmactive, single-sourced. ISO 3632 Category I. The exact dose used in the published trial.</small></span></div>
