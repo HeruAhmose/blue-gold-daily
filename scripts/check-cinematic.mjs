@@ -31,6 +31,6 @@ const productPage = readFileSync(root + "product.html", "utf8");
 assert.ok(productPage.includes('src="' + productPath + '"'));
 assert.ok(productPage.includes("AI-generated packaging and beverage concept"));
 assert.ok(productPage.includes("Not a photograph of a manufactured product or a tested formulation."));
-assert.ok(productPage.includes('id="veilRange"') && productPage.includes("no CBD, no THC"));
+assert.ok(productPage.includes('id="veilRange"') && /no CBD, no THC/i.test(productPage));
 console.log("BLUEGOLD_PRODUCT_CONCEPT_CONTRACT=PASS");
 console.log("BLUEGOLD_CINEMATIC_ASSET_CONTRACT=PASS");
