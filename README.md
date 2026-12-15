@@ -66,9 +66,12 @@ clean site passes.
 
 ## Deploy
 
-Set the `SITE_URL` repository variable, then push to `main` for GitHub Pages,
-or run the Deploy workflow and choose Netlify or Vercel. No production URL is
-committed — `scripts/build.mjs` injects it into canonical tags, `og:url`,
+The verified public entry is [GitHub Pages](https://heruahmose.github.io/blue-gold-daily/). Set
+`SITE_URL` for an explicitly verified deployment; when unset, the build defaults
+to this Pages URL. The planned `bluegolddaily.com` domain is not a certified public
+endpoint: the December 14, 2026 hosted browser audit could not navigate to its
+seven pages. Do not switch canonical metadata until DNS and HTTPS are independently
+verified. `scripts/build.mjs` injects the selected URL into canonical tags, `og:url`,
 sitemap, robots, and the ecosystem registry at build time.
 
 | Secret / variable | Type | Needed for |

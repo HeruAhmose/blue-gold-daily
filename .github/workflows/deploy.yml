@@ -44,13 +44,27 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
 
+      - name: Verify default public canonical fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          env -u SITE_URL npm run build
+          grep -Fq 'href="https://heruahmose.github.io/blue-gold-daily/index.html"' dist/index.html
+          grep -Fq '<loc>https://heruahmose.github.io/blue-gold-daily/</loc>' dist/sitemap.xml
+          grep -Fq 'https://heruahmose.github.io/blue-gold-daily/' dist/robots.txt
+          if grep -Fq 'https://bluegolddaily.com' dist/index.html dist/sitemap.xml dist/robots.txt; then
+            echo "::error::Unverified domain leaked into default canonical metadata."
+            exit 1
+          fi
+          echo "BLUE_GOLD_CANONICAL_FALLBACK=PASS"
+
       - name: Build with production domain
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
           set -euo pipefail
           if [ -z "$SITE_URL" ]; then
-            echo "::warning::SITE_URL repository variable is not set; building with the placeholder domain."
+            echo "::notice::SITE_URL repository variable is not set; building with the public Pages fallback."
           fi
           npm run build
           npm run check:truth -- --dist

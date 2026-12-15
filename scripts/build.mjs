@@ -4,15 +4,15 @@
  * ---------------------------------------------------------------------------
  * The static site needs no bundling; the one thing it does need is its real
  * domain baked into canonical URLs, og:url, sitemap and robots. Those come from
- * SITE_URL at deploy time, so no production URL is ever committed and the repo
- * cannot ship pointing at a placeholder.
+ * SITE_URL at deploy time, with the observed working Pages URL as the
+ * explicit fallback. The source HTML's planned domain is only a replacement token.
  *
  * The build also injects a page-specific Content Security Policy. Inline
  * JavaScript is allowed only when its exact SHA-256 hash matches the built
  * document. Inline styles remain allowed because the source pages intentionally
  * use component-local <style> blocks and style attributes.
  *
- *   SITE_URL=https://bluegolddaily.com npm run build
+ *   SITE_URL=https://heruahmose.github.io/blue-gold-daily npm run build
  *
  * Output lands in dist/ so the source tree is never mutated.
  */
@@ -21,7 +21,8 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const PLACEHOLDER = 'https://bluegolddaily.com';
-const SITE = (process.env.SITE_URL || PLACEHOLDER).replace(/\/$/, '');
+const DEFAULT_SITE = 'https://heruahmose.github.io/blue-gold-daily';
+const SITE = (process.env.SITE_URL || DEFAULT_SITE).replace(/\/$/, '');
 const OUT = 'dist';
 
 if (!/^https:\/\//.test(SITE)) {
@@ -89,6 +90,6 @@ if (existsSync(regPath)) {
 }
 
 console.log(`build: ${pages.length} pages → ${OUT}/  (SITE_URL ${SITE})`);
-if (SITE === PLACEHOLDER) {
-  console.warn('  note: using the placeholder domain. Set SITE_URL for production.');
+if (!process.env.SITE_URL) {
+  console.log('  note: using the public Pages fallback. Set SITE_URL only for a verified custom deployment.');
 }
