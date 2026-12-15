@@ -51,9 +51,23 @@ jobs:
       - name: Public truth contract
         run: npm run check:truth
 
+      - name: Verify default public canonical fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          env -u SITE_URL npm run build
+          grep -Fq 'href="https://heruahmose.github.io/blue-gold-daily/index.html"' dist/index.html
+          grep -Fq '<loc>https://heruahmose.github.io/blue-gold-daily/</loc>' dist/sitemap.xml
+          grep -Fq 'https://heruahmose.github.io/blue-gold-daily/' dist/robots.txt
+          if grep -Fq 'https://bluegolddaily.com' dist/index.html dist/sitemap.xml dist/robots.txt; then
+            echo "::error::Unverified domain leaked into default canonical metadata."
+            exit 1
+          fi
+          echo "BLUE_GOLD_CANONICAL_FALLBACK=PASS"
+
       - name: Build
         env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://bluegolddaily.com' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://heruahmose.github.io/blue-gold-daily' }}
         run: npm run build
 
       - name: Built public truth contract
