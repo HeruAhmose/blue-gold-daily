@@ -139,8 +139,8 @@ try {
           viewportWidth: innerWidth,
           viewportHeight: innerHeight,
           overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
-          provenance: hero?.querySelector("figcaption")?.innerText.includes("AI-generated concept illustration"),
-          links: [...(hero?.querySelectorAll("a") || [])].map(link => link.getAttribute("href")),
+          provenance: hero?.querySelector("figcaption")?.innerText.includes("Saffron threads") && !!hero.querySelector('a[href="assets/photography/credits.html#saffron"]') && document.querySelector(".golden-concept figcaption")?.textContent.includes("AI-generated concept illustration"),
+          links: [...(hero?.querySelectorAll(".btnrow a") || [])].map(link => link.getAttribute("href")),
           canvases: hero?.querySelectorAll("canvas").length,
           readyState: document.readyState,
         };
@@ -180,7 +180,7 @@ try {
     return state;
   }
 
-  const cinematicDesktop = await verifyCinematic("desktop", "assets/cinematic/golden-angle-desktop.webp", 1600, 900, 1440, 1000);
+  const cinematicDesktop = await verifyCinematic("desktop", "assets/photography/saffron-1920.webp", 1920, 1080, 1440, 1000);
 
   const initial = await cdp.eval(`(() => {
     const button = document.querySelector('[data-bluegold-sound]');
@@ -264,7 +264,7 @@ try {
     throw new Error(`reduced-motion/layout failed ${JSON.stringify(reduced)}`);
   }
 
-  const cinematicMobile = await verifyCinematic("mobile", "assets/cinematic/golden-angle-mobile.webp", 720, 900, 390, 844);
+  const cinematicMobile = await verifyCinematic("mobile", "assets/photography/saffron-960.webp", 960, 540, 390, 844);
   const report = {
     cinematicDesktop,
     cinematicMobile,

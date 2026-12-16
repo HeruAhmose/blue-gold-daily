@@ -19,11 +19,12 @@
 <link rel="stylesheet" href="assets/base.css">
 <style>
 
-/* Prologue: one original local concept frame, no animation engine. */
+/* Prologue: Saffron in natural light. */
 #threshold{min-height:100svh;display:grid;align-items:center;isolation:isolate;padding:8rem var(--gutter) 6rem;overflow:hidden;background:#080d17}
 .th-art{position:absolute;inset:0;margin:0;overflow:hidden;z-index:0}
+.th-art picture{margin-left:auto;max-width:78%}
 .th-art picture,.th-art img{display:block;width:100%;height:100%}
-.th-art img{object-fit:cover;object-position:64% center}
+.th-art img{object-fit:cover;object-position:36% center}
 .th-art::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,11,19,.98) 0%,rgba(6,11,19,.89) 29%,rgba(6,11,19,.58) 48%,transparent 76%),linear-gradient(0deg,rgba(8,7,10,.78),transparent 28%)}
 .th-art figcaption{position:absolute;z-index:2;left:var(--gutter);right:auto;bottom:1.6rem;max-width:30rem;padding:.55rem .85rem;color:#f5eddf;background:rgba(6,11,19,.91);font:400 .7rem/1.5 var(--mono);border-left:2px solid var(--gold)}
 .th-in{position:relative;z-index:3;max-width:min(40rem,100%);text-align:left}
@@ -43,7 +44,7 @@
 @media(max-width:760px){
   #threshold{min-height:0;padding:5.6rem 0 0;display:flex;flex-direction:column;align-items:stretch}
   .th-art{position:relative;inset:auto;aspect-ratio:4/5;max-height:55svh;background:#080d17}
-  .th-art img{object-position:50% 48%}
+  .th-art picture{max-width:none}.th-art img{object-position:48% 48%}
   .th-art::after{background:linear-gradient(0deg,rgba(8,7,10,.65),transparent 27%)}
   .th-art figcaption{right:1rem;left:1rem;bottom:.8rem;max-width:none;font-size:.65rem}
   .th-in{padding:2rem var(--gutter) 3rem;max-width:none;background:#080d17}
@@ -73,10 +74,11 @@
 <section id="threshold">
   <figure class="th-art">
     <picture>
-      <source media="(max-width: 760px)" srcset="assets/cinematic/golden-angle-mobile.webp">
-      <img src="assets/cinematic/golden-angle-desktop.webp" alt="" width="1600" height="900" fetchpriority="high" decoding="async">
+      <source media="(max-width: 760px) and (max-resolution: 2dppx)" srcset="assets/photography/saffron-960.webp">
+      <source media="(min-width: 1921px), (min-width: 961px) and (min-resolution: 1.5dppx)" srcset="assets/photography/saffron-3840.webp">
+      <img src="assets/photography/saffron-1920.webp" data-photo="saffron" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
     </picture>
-    <figcaption>AI-generated concept illustration · Not an operating farm or product photograph.</figcaption>
+    <figcaption>Saffron threads in a wooden spoon · <a href="assets/photography/credits.html#saffron" target="_blank" rel="noopener">Photo credit</a></figcaption>
   </figure>
   <div class="th-in">
     <p class="eyebrow th-chapter">Prologue · The Golden Angle</p>
@@ -137,6 +139,13 @@
 
 </main>
 <page-pager></page-pager>
+<figure class="wrap golden-concept">
+    <picture>
+      <source media="(max-width: 760px)" srcset="assets/cinematic/golden-angle-mobile.webp">
+      <img src="assets/cinematic/golden-angle-desktop.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+    </picture>
+    <figcaption>AI-generated concept illustration · Not an operating farm or product photograph.</figcaption>
+  </figure>
 <site-footer></site-footer>
 
 <script src="assets/site.js"></script>

@@ -20,4 +20,16 @@ assert.ok(page.includes('src="assets/cinematic/golden-angle-desktop.webp"'));
 assert.ok(page.includes('srcset="assets/cinematic/golden-angle-mobile.webp"'));
 assert.ok(page.includes("AI-generated concept illustration · Not an operating farm or product photograph."));
 assert.ok(!page.includes('id="field"') && !page.includes('id="mark"'));
+const sources = JSON.parse(readFileSync(root+"assets/photography/sources.json","utf8"));
+for (const [id, source] of Object.entries(sources)) {
+  assert.ok(source.sourcePixels[0] >= 3840 && source.sourcePixels[1] >= 2160);
+  for (const width of [960,1920,3840]) {
+    const file = "assets/photography/"+id+"-"+width+".webp";
+    const content = readFileSync(root+file);
+    assert.equal(content.subarray(8,12).toString(),"WEBP");
+    assert.equal(createHash("sha256").update(content).digest("hex"),source.delivery[width].sha256);
+  }
+}
+assert.ok(page.includes('data-photo="saffron"'));
+assert.ok(page.includes('href="assets/photography/credits.html#saffron"'));
 console.log("BLUEGOLD_CINEMATIC_ASSET_CONTRACT=PASS");
