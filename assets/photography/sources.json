@@ -1,0 +1,205 @@
+{
+  "saffron": {
+    "subject": "Saffron threads in a wooden spoon",
+    "source": "https://www.pexels.com/photo/red-saffron-spice-on-brown-wooden-spoon-10487658/",
+    "credit": "Pexels · 10487658",
+    "license": "Pexels",
+    "terms": "https://www.pexels.com/license/",
+    "sourcePixels": [
+      4983,
+      3322
+    ],
+    "sourceSha256": "3dcf82474264c6c8290fb2120a43f083ff685b16ab8a12f7a34d301744d3f48a",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 51228,
+        "sha256": "49d8cefdcf46a18cc484056dcea9375528049a5d35fd7d488844fdfed2b06e9e"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 143884,
+        "sha256": "076d9b45f7ca38c0a692d424fbd17a4532683512d9f09d902891669ca7602f1c"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 439074,
+        "sha256": "f702796f43680dcfcbcc94b871af40244f59c727d89b0e6bba7c3b247056de73"
+      }
+    }
+  },
+  "pour": {
+    "subject": "Tea being poured into a glass",
+    "source": "https://www.pexels.com/photo/close-up-of-tea-being-poured-into-glass-36101268/",
+    "credit": "Pexels · 36101268",
+    "license": "Pexels",
+    "terms": "https://www.pexels.com/license/",
+    "sourcePixels": [
+      4000,
+      6000
+    ],
+    "sourceSha256": "6bffa91f6025913df33ae69c36907350e91f450d83a12d9084f1adcf96c53b4a",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 17214,
+        "sha256": "fcf4d1028dfe01bfe164a81290b898f654ea929726c03f64607cf79cf7c8c41d"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 64754,
+        "sha256": "cc471c941d244e66ce82c2ab23056cb4157fc859ea86984143728a1c4d27bff9"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 361610,
+        "sha256": "e7c535b69b114dac6fc7147a92f2300f7fad01a05f0b46266dedd152d04937a9"
+      }
+    }
+  },
+  "thread": {
+    "subject": "A close study of saffron threads",
+    "source": "https://www.pexels.com/photo/vibrant-saffron-spice-close-up-display-33654800/",
+    "credit": "Pexels · 33654800",
+    "license": "Pexels",
+    "terms": "https://www.pexels.com/license/",
+    "sourcePixels": [
+      9370,
+      7028
+    ],
+    "sourceSha256": "f9252aca8ab347e69d00b827b80258b7cc22f199b1ecdaad5ce438c5c2a60379",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 116912,
+        "sha256": "e75e73311823c0c678c9dea5fd7e252afa1e8ff153ce4db9b56b46f70fd365e0"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 301474,
+        "sha256": "d6439140d7f26c54cf87df059917d48ce609d5ea79d73ccb60238f0761210489"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 1026456,
+        "sha256": "79e012b974b576a67fc409bd28dcfb10907ba9ec1bbcd32e74be36f3f37116a3"
+      }
+    }
+  },
+  "optic": {
+    "subject": "Microscope objective lenses",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_the_objective_lenses_of_a_microscope.jpg",
+    "credit": "Shixart1985",
+    "license": "CC BY 2.0",
+    "terms": "https://creativecommons.org/licenses/by/2.0/",
+    "sourcePixels": [
+      7360,
+      4912
+    ],
+    "sourceSha256": "4c1dadd41303f39c022ec5f0390faa436908c5da4183fd81706403a0e62eeca6",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 22422,
+        "sha256": "06e8953b5d13fb635fef492f02acb0ffbe095599c19e958e94485c814e8ab782"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 56736,
+        "sha256": "e1e4304a22b3ed8d5a42265cb43f41bda2aa42d81241dc5ee448f82a24990e9f"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 358552,
+        "sha256": "4e754dcd89856b177bfa11ee511a48feaff20c775718a5b83ac86e8e7481626e"
+      }
+    }
+  },
+  "ridge": {
+    "subject": "Mountain ridges at dusk",
+    "source": "https://www.pexels.com/photo/golden-hour-at-blue-ridge-mountains-asheville-35390101/",
+    "credit": "Pexels · 35390101",
+    "license": "Pexels",
+    "terms": "https://www.pexels.com/license/",
+    "sourcePixels": [
+      6000,
+      4000
+    ],
+    "sourceSha256": "27896c78cf98922cf58809247019fd5bb081c739ee8683ea1d4bc598860099bd",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 7164,
+        "sha256": "93a74f8b3b36b70e43ad64c652fe6ebe0b5b29df825a24ff3fea627db2753aaa"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 17886,
+        "sha256": "f3afd6b326193a27df888da5e1254d875844e41031cce4be27602e5e30512fa5"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 54794,
+        "sha256": "c6e761830c21e8de87fffc76d458055e1f0cb5db995114a58ac364eb1e1ddc37"
+      }
+    }
+  },
+  "daybreak": {
+    "subject": "Sunrise colors above a forested ridge",
+    "source": "https://www.pexels.com/photo/golden-sunset-over-blue-ridge-mountains-35390103/",
+    "credit": "Pexels · 35390103",
+    "license": "Pexels",
+    "terms": "https://www.pexels.com/license/",
+    "sourcePixels": [
+      6000,
+      4000
+    ],
+    "sourceSha256": "17546bc6d4be6e12f99579053e4dd27b097a37c537e803acdfa825e481344c6d",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 15804,
+        "sha256": "81c78e3b6d598d0be9bb9bd28ece2bc1a9b63f17e31e807756303f10380a312b"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 40838,
+        "sha256": "4c850dc2017c53ac69d47582c053d99abb5b542adcca1875991bb7f770603358"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 114856,
+        "sha256": "50cb433e8b596ad6212d525b571550e34c23aef86dd6ccff71d7ef7813648456"
+      }
+    }
+  },
+  "carbon": {
+    "subject": "Threads on a loom",
+    "source": "https://www.pexels.com/photo/close-up-of-a-traditional-weaving-loom-with-threads-32655889/",
+    "credit": "Pexels · 32655889",
+    "license": "Pexels",
+    "terms": "https://www.pexels.com/license/",
+    "sourcePixels": [
+      8192,
+      5464
+    ],
+    "sourceSha256": "25f0a175bda336632b4b20b1baea8c3a293db17eff3d5ae9d374ccac0baf6fac",
+    "delivery": {
+      "960": {
+        "height": 540,
+        "bytes": 158072,
+        "sha256": "a0146ae35d9dcab335b4ca5b914c1278fde62a13c77dd175b2280bb38d0dc372"
+      },
+      "1920": {
+        "height": 1080,
+        "bytes": 410348,
+        "sha256": "c9fc33b603a302f6d071d8e12ef44b22a89a7a862302b7f3f2ea452af9a5f1e0"
+      },
+      "3840": {
+        "height": 2160,
+        "bytes": 1075424,
+        "sha256": "d9a4d043ae75166c2cd0d75f9b69b5bbf6b067ad404677d34c2aeaee0412e0c1"
+      }
+    }
+  }
+}
