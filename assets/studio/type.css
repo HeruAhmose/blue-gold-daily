@@ -190,3 +190,20 @@ body :is(.stage,.spec,.role,.kv){background:none;border:0;border-radius:0;border
  .tea-index nav a span:first-of-type{display:none}
  .tea-index nav a span:last-child{font-size:.9em}
 }
+
+.delivery-essay{position:relative;isolation:isolate;display:flex;align-items:center;min-height:85svh;background:#040c15;padding:6vw;color:#fff5e4}
+.delivery-essay img{position:absolute;right:0;top:0;width:76%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 34%);z-index:-1}
+.delivery-essay>div{max-width:32vw;font:400 clamp(17px,1.2vw,46px)/1.55 "Relay Sans",sans-serif}
+.delivery-essay h2{font:400 clamp(50px,6vw,216px)/.96 "Archive Serif",serif;letter-spacing:-.035em;margin:.3em 0}
+.delivery-essay em{display:block;color:#ffcf84}
+.delivery-essay a,.community-return a{color:#ffda93;text-underline-offset:.4em}
+.community-return .phi21{display:block;background:none;border:0}
+.community-return .phi21>div{display:grid;grid-template-columns:1fr 1.3fr;align-items:baseline;gap:1.5em;border:0;border-top:1px solid #f7bf6842;border-radius:0;background:none;padding:1.5em 0}
+.community-return .phi21 h5{font:400 clamp(29px,2.6vw,80px)/1.04 "Archive Serif",serif;color:#ffe0a4;margin:0}
+.community-return .phi21 p{margin:0;font-size:clamp(16px,1.15vw,35px)}
+@media(max-width:900px){
+ .delivery-essay{flex-direction:column;align-items:stretch;min-height:0;padding:0 0 3rem}
+ .delivery-essay img{position:relative;display:block;width:100%;height:auto;mask-image:linear-gradient(#000 70%,transparent)}
+ .delivery-essay>div{max-width:100%;padding:0 6vw}
+ .community-return .phi21>div{grid-template-columns:1fr;gap:.5em}
+}
