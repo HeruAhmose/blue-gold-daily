@@ -197,3 +197,31 @@ hr.rule{height:1px;background:var(--rule);border:0;margin:0}
  .mast-plate figcaption{left:var(--gutter);bottom:.45rem;font-size:.68rem}
  .masthead .wrap{padding-bottom:0}
 }
+
+/* The Living Blueprint — keep the full frame visible and separate the photographic source. */
+.studio-plate{display:block;position:relative;isolation:isolate;width:100%;max-width:1672px;min-width:0;margin-inline:auto;background:#0b1013;color:#f7f0e2;text-align:left;text-decoration:none;pointer-events:auto;border:1px solid #bc9a604d;box-shadow:0 1.25rem 3rem #0002}
+.studio-plate img[data-studio],.studio-reference .studio-plate img[data-studio]{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain;margin:0}
+.studio-plate .studio-meta{display:flex;align-items:center;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap;padding:.85rem 1rem;line-height:1.4;font:500 clamp(.73rem,.85vw,1rem)/1.4 system-ui,sans-serif;letter-spacing:.02em;color:#e8decd}
+.studio-meta b{color:#ecc889;font-weight:550}
+.studio-plate:hover,.studio-plate:focus-visible{outline:2px solid #ebcc91;outline-offset:3px}
+
+.packaging-study summary{cursor:pointer;color:inherit;padding:1rem 0;text-align:center}
+#threshold>.studio-plate{z-index:3}
+@media(min-width:1000px){
+ body #threshold{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:4vw}
+ body #threshold .th-phi{font-size:clamp(3rem,5.4vw,8.4rem)}
+ body #threshold .th-t{font-size:clamp(1.8rem,2.4vw,3.75rem)}
+}
+@media(max-width:999px){
+ #threshold>.studio-plate{max-width:calc(100% - 2 * var(--gutter));margin-block:1rem 3rem}
+}
+
+/* Studio adaptations */
+@media(min-width:761px){body #threshold .th-art picture{opacity:.48}}
+@media(max-width:760px){
+ body #threshold .th-art{z-index:auto;position:absolute;inset:0;max-height:100%;height:100%;aspect-ratio:auto}
+ body #threshold .th-art picture{opacity:.28}
+ body #threshold .studio-plate{order:-1;margin:1rem auto 0}
+ body #threshold .th-in{padding-block:1.65rem 5.6rem;background:linear-gradient(transparent,#080d17 60%)}
+ body #threshold .th-art figcaption{bottom:1.2rem;z-index:5}
+}
