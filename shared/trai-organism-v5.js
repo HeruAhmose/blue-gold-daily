@@ -1323,9 +1323,6 @@ html[data-trai-v5-internal="true"]::view-transition-new(root) {
       '<div class="trai-v5-detail__role">' + escapeHtml(functionLine) + "</div>" +
       "<h3>" + escapeHtml(world.name) + "</h3>" +
       '<p class="trai-v5-detail__thesis">' + escapeHtml(world.thesis || "") + "</p>" +
-      '<div class="trai-v5-detail__memory"><span>SHARED MEMORY</span><p>' +
-      escapeHtml(world.transitionLine || "This region exchanges context with the wider TRAI organism.") +
-      "</p></div>" +
       "<details open>" +
       "<summary>Function briefing</summary>" +
       "<p>" + escapeHtml(world.synopsis || world.thesis || "") + "</p>" +
