@@ -286,6 +286,18 @@ try {
       const caption = figure.querySelector("figcaption");
       const hero = document.querySelector('img[data-photo="pour"]');
       await Promise.all([img.decode(), hero.decode()]);
+      const photoCredit = hero.closest("figure").querySelector("figcaption");
+      const heroRect = hero.getBoundingClientRect(), creditRect = photoCredit.getBoundingClientRect();
+      const launcherRect = document.querySelector(".trai-v5-launcher").getBoundingClientRect();
+      const photoCreditClear = creditRect.top >= heroRect.bottom - 1 &&
+        creditRect.right <= launcherRect.left - 4 &&
+        Math.abs(heroRect.height - heroRect.width * 9 / 16) <= 2 &&
+        [...photoCredit.querySelectorAll("a")].length === 2 &&
+        [...photoCredit.querySelectorAll("a")].every(link => {
+          const r = link.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight &&
+            link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        });
       caption.scrollIntoView({block:"center", behavior:"instant"});
       const c = caption.getBoundingClientRect(), i = img.getBoundingClientRect();
       const captionVisible = c.width > 0 && c.height > 0 && c.top >= 0 && c.bottom <= innerHeight &&
@@ -305,7 +317,7 @@ try {
       range.dispatchEvent(new Event("input", {bubbles:true}));
       return {
         hero: hero.currentSrc, art: img.currentSrc, artworkHeight: i.height, artworkWidth: i.width,
-        caption: caption.innerText, captionVisible, folded, proposed, veil,
+        caption: caption.innerText, captionVisible, photoCreditClear, folded, proposed, veil,
         overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)
       };
     })()`);
@@ -320,7 +332,8 @@ try {
         !state.art.startsWith(new URL("assets/studio/melange", BASE).href) ||
         Math.abs(state.artworkHeight - state.artworkWidth * 941 / 1672) > 2 ||
         !state.caption.includes("Not a photograph of a manufactured product or a tested formulation.") ||
-        !state.captionVisible || !state.folded || !state.proposed || !state.veil || state.overflow > 1)
+        !state.captionVisible || (mobile && !state.photoCreditClear) ||
+        !state.folded || !state.proposed || !state.veil || state.overflow > 1)
       throw new Error("product " + name + " contract " + JSON.stringify(state));
     console.log("BLUEGOLD_PRODUCT_" + name.toUpperCase() + "=PASS");
     return state;

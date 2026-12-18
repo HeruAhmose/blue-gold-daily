@@ -21,6 +21,17 @@
 
 .can-stage{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,5rem);align-items:center}
 @media(max-width:900px){.can-stage{grid-template-columns:1fr}}
+/* Keep the pour and its receiving glass visible together on narrow screens. */
+@media(max-width:760px){
+  .product-masthead .mast-plate{aspect-ratio:auto;margin-bottom:1rem}
+  .product-masthead .mast-plate picture{height:auto;aspect-ratio:16/9}
+  .product-masthead .mast-plate::after{display:none}
+  .product-masthead .mast-plate figcaption{
+    position:relative;inset:auto;margin-inline:var(--gutter) calc(max(1rem, env(safe-area-inset-right, 0px)) + 56px);
+    padding:.65rem .75rem;color:#eee2d2;background:#101319
+  }
+  .product-masthead .mast-plate figcaption a{display:inline-block}
+}
 .packaging-concept{margin:0;min-width:0}
 .packaging-caption{padding:.7rem .9rem;font:400 .8rem/1.5 var(--mono);color:#e1d5bf;background:#101319;border-left:2px solid var(--gold)}
 .can{position:relative;aspect-ratio:3/5;max-width:19rem;width:100%;margin-inline:auto;
@@ -58,7 +69,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <site-nav></site-nav>
 <main id="main">
 
-<header class="masthead"><figure class="mast-plate"><picture>
+<header class="masthead product-masthead"><figure class="mast-plate"><picture>
       <source media="(max-width: 760px) and (max-resolution: 2dppx)" srcset="assets/photography/pour-960.webp">
       <source media="(min-width: 1921px), (min-width: 961px) and (min-resolution: 1.5dppx)" srcset="assets/photography/pour-3840.webp">
       <img src="assets/photography/pour-1920.webp" data-photo="pour" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
