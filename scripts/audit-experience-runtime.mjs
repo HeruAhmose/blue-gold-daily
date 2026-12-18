@@ -285,6 +285,24 @@ try {
       const img = figure.querySelector("img");
       const caption = figure.querySelector("figcaption");
       const hero = document.querySelector('img[data-photo="pour"]');
+      const authoredHandoffs = [
+        [".thread-head > a", "https://heruahmose.github.io/trai-portfolio/studio/index.html#melange", ""],
+        [".mast-plate a[href*='photography/story']", "https://heruahmose.github.io/trai-portfolio/photography/story.html#pour", "_blank"],
+        [".packaging-concept .studio-plate", "https://heruahmose.github.io/trai-portfolio/studio/index.html#melange", "_blank"]
+      ].every(([selector, href, target]) => {
+        const link = document.querySelector(selector);
+        if (link?.href !== href || link.target !== target) return false;
+        let reachedNativeHandler = false;
+        const probe = event => {
+          reachedNativeHandler = !event.defaultPrevented;
+          event.preventDefault();
+        };
+        link.addEventListener("click", probe, {once: true});
+        link.click();
+        link.removeEventListener("click", probe);
+        return reachedNativeHandler && !document.querySelector("dialog[open]") &&
+          link.href === href && link.target === target;
+      });
       await Promise.all([img.decode(), hero.decode()]);
       const photoCredit = hero.closest("figure").querySelector("figcaption");
       const heroRect = hero.getBoundingClientRect(), creditRect = photoCredit.getBoundingClientRect();
@@ -317,7 +335,7 @@ try {
       range.dispatchEvent(new Event("input", {bubbles:true}));
       return {
         hero: hero.currentSrc, art: img.currentSrc, artworkHeight: i.height, artworkWidth: i.width,
-        caption: caption.innerText, captionVisible, photoCreditClear, folded, proposed, veil,
+        caption: caption.innerText, captionVisible, photoCreditClear, authoredHandoffs, folded, proposed, veil,
         overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)
       };
     })()`);
@@ -332,7 +350,7 @@ try {
         !state.art.startsWith(new URL("assets/studio/melange", BASE).href) ||
         Math.abs(state.artworkHeight - state.artworkWidth * 941 / 1672) > 2 ||
         !state.caption.includes("Not a photograph of a manufactured product or a tested formulation.") ||
-        !state.captionVisible || (mobile && !state.photoCreditClear) ||
+        !state.captionVisible || !state.authoredHandoffs || (mobile && !state.photoCreditClear) ||
         !state.folded || !state.proposed || !state.veil || state.overflow > 1)
       throw new Error("product " + name + " contract " + JSON.stringify(state));
     console.log("BLUEGOLD_PRODUCT_" + name.toUpperCase() + "=PASS");
