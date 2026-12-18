@@ -359,40 +359,69 @@ try {
   const productMobile = await verifyProduct("mobile", 390, 844);
   const productDesktop = await verifyProduct("desktop", 1440, 1000);
 
-  await cdp.send("Page.navigate", { url: BASE });
-  let portalReady = false;
-  for (let attempt = 0; attempt < 40; attempt++) {
-    try {
-      portalReady = await cdp.eval('document.readyState === "complete" && !!document.querySelector(".trai-v5-launcher") && !!document.querySelector("[data-world-id=califia]")');
-    } catch {}
-    if (portalReady) break;
-    await sleep(250);
+  async function verifyPortal(width, height) {
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width, height, deviceScaleFactor: 1, mobile: width < 800,
+    });
+    await cdp.send("Page.navigate", { url: BASE });
+    let portalReady = false;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      try {
+        portalReady = await cdp.eval('document.readyState === "complete" && !!document.querySelector(".trai-v5-launcher") && !!document.querySelector("[data-world-id=califia]")');
+      } catch {}
+      if (portalReady) break;
+      await sleep(250);
+    }
+    if (!portalReady) throw new Error("world portal not initialized");
+    const portal = await cdp.eval(`(() => {
+      const launcher = document.querySelector(".trai-v5-launcher");
+      const initialUrl = location.href;
+      launcher.click();
+      const dialog = document.querySelector("dialog[open]");
+      const select = dialog?.querySelector("[data-world-id=califia]");
+      select?.focus({preventScroll:true});
+      select?.click();
+      const detail = dialog?.querySelector(".trai-v5-detail");
+      const primary = dialog?.querySelector(".trai-v5-head .trai-v5-enter");
+      const shell = dialog?.querySelector(".trai-v5-shell");
+      const newTab = detail?.querySelector("a.trai-v5-newtab[href]");
+      const isHittable = () => {
+        if (!primary || primary.hidden) return false;
+        const r = primary.getBoundingClientRect();
+        return r.width > 0 && r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight &&
+          primary.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      };
+      const report = {
+        opened: !!dialog,
+        selected: detail?.querySelector("h3")?.textContent.includes("Queen Califia"),
+        selectionOnly: !!select && document.activeElement === select && location.href === initialUrl,
+        briefing: detail?.querySelector("details summary")?.textContent === "Function briefing" && !!detail.querySelector("details p")?.textContent.trim(),
+        status: !!detail?.querySelector(".trai-v5-detail__status")?.textContent.trim(),
+        navigable: dialog?.querySelectorAll(".trai-v5-enter").length === 1 &&
+          primary?.textContent === "Enter Queen Califia" && isHittable() &&
+          newTab?.href === "https://heruahmose.github.io/QueenCalifia-CyberAI/" && newTab?.target === "_blank",
+        memoryAbsent: !detail?.querySelector(".trai-v5-detail__memory"),
+      };
+      if (shell) shell.scrollTop = shell.scrollHeight;
+      report.scrollPersistent = isHittable();
+      report.noHorizontalOverflow = !!shell && shell.scrollWidth <= shell.clientWidth + 1 &&
+        document.documentElement.scrollWidth <= innerWidth + 1;
+      dialog?.querySelector(".trai-v5-close")?.click();
+      report.closed = !!dialog && !dialog.open && !isHittable();
+      return report;
+    })()`);
+    if (!Object.values(portal).every(Boolean))
+      throw new Error("world portal contract " + width + " " + JSON.stringify(portal));
+    return portal;
   }
-  if (!portalReady) throw new Error("world portal not initialized");
-  const portal = await cdp.eval(`(() => {
-    const launcher = document.querySelector(".trai-v5-launcher");
-    launcher.click();
-    const dialog = document.querySelector("dialog[open]");
-    const select = dialog?.querySelector("[data-world-id=califia]");
-    select?.click();
-    const detail = dialog?.querySelector(".trai-v5-detail");
-    const report = {
-      opened: !!dialog,
-      selected: detail?.querySelector("h3")?.textContent.includes("Queen Califia"),
-      briefing: detail?.querySelector("details summary")?.textContent === "Function briefing" && !!detail.querySelector("details p")?.textContent.trim(),
-      status: !!detail?.querySelector(".trai-v5-detail__status")?.textContent.trim(),
-      navigable: !!detail?.querySelector(".trai-v5-enter") && !!detail?.querySelector("a.trai-v5-newtab[href]"),
-      memoryAbsent: !detail?.querySelector(".trai-v5-detail__memory"),
-    };
-    dialog?.querySelector(".trai-v5-close")?.click();
-    report.closed = !!dialog && !dialog.open;
-    return report;
-  })()`);
-  if (!Object.values(portal).every(Boolean))
-    throw new Error("world portal contract " + JSON.stringify(portal));
-  console.log("BLUEGOLD_WORLD_PORTAL=PASS");
+  const portal = await verifyPortal(1440, 1000);
+  const portalMobile = await verifyPortal(390, 844);
+  const portalCompact = await verifyPortal(320, 844);
+  console.log("BLUEGOLD_WORLD_PORTAL=PASS (320, 390, 1440)");
   const report = {
     portal,
+    portalMobile,
+    portalCompact,
     productMobile,
     productDesktop,
     cinematicDesktop,
