@@ -163,7 +163,7 @@ body :is(.stage,.spec,.role,.kv){background:none;border:0;border-radius:0;border
  body #threshold .studio-plate:after{background:linear-gradient(0deg,#090c12,transparent 36%)}
  body #threshold .th-in{width:100%;min-height:auto;padding:1.5rem 6vw 5.7rem;background:none}
  body #threshold .th-in h1.th-phi,.masthead h1{font-size:clamp(3.25rem,13vw,6rem)!important}
- body #threshold .th-art{width:100%}body #threshold .th-art figcaption{max-width:72%;font-size:10px}
+ body #threshold .th-art{width:100%}body #threshold .th-art figcaption{right:calc(max(1rem, env(safe-area-inset-right, 0px)) + 56px);max-width:none;font-size:10px}
  body .chapters a{display:block}
  body header.masthead{min-height:auto;padding-block:5.4rem 1.4rem}
  body .masthead .wrap{padding-top:1.6rem}
