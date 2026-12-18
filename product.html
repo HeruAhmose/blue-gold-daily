@@ -21,6 +21,8 @@
 
 .can-stage{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,5rem);align-items:center}
 @media(max-width:900px){.can-stage{grid-template-columns:1fr}}
+.packaging-concept{margin:0;min-width:0}
+.packaging-caption{padding:.7rem .9rem;font:400 .8rem/1.5 var(--mono);color:#e1d5bf;background:#101319;border-left:2px solid var(--gold)}
 .can{position:relative;aspect-ratio:3/5;max-width:19rem;width:100%;margin-inline:auto;
   border-radius:1.6rem/1.05rem;overflow:hidden;
   background:linear-gradient(172deg,#16336B 0%,#2B5CA8 18%,#4E76B4 32%,#D6A33A 54%,#F0C463 66%,#A8431F 88%,#2A1206 100%);
@@ -72,15 +74,18 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 <section>
   <div class="wrap can-stage">
     <div class="rv">
+      <figure class="packaging-concept">
       <a class="studio-plate" href="https://heruahmose.github.io/trai-portfolio/studio/index.html#melange" target="_blank" rel="noopener noreferrer">
       <img data-studio="melange" src="assets/studio/melange.webp" sizes="100vw" srcset="assets/studio/melange.webp 1672w, assets/studio/melange-uhd.webp 3840w" alt="Blue and gold packaging concept beside an amber drink and saffron threads in window light." width="1672" height="941" decoding="async">
       <span class="studio-meta"><span>05 / Packaging · AI concept</span><b>View study ↗</b></span>
-    </a>
+      </a>
+      <figcaption class="packaging-caption">AI-generated packaging concept. Not a photograph of a manufactured product or a tested formulation.</figcaption>
+      </figure>
       <details class="packaging-study"><summary>Explore the label design</summary>
       <div class="can" role="img" aria-label="Blue-Gold Daily can, blue fading into saffron gold">
         <div class="lab"><b>Φ</b><span>Blue-Gold Daily</span></div>
       </div>
-      <p class="spec" style="text-align:center;margin-top:1.4rem">12 FL OZ · 355 mL · SLEEK ALUMINIUM</p>
+      <p class="spec" style="text-align:center;margin-top:1.4rem">PROPOSED PACKAGING · 12 FL OZ · 355 mL · SLEEK ALUMINIUM</p>
       </details>
     </div>
     <div class="rv">

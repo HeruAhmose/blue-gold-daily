@@ -265,7 +265,71 @@ try {
   }
 
   const cinematicMobile = await verifyCinematic("mobile", "assets/photography/saffron-960.webp", 960, 540, 390, 844);
+
+  async function verifyProduct(name, width, height) {
+    const mobile = name === "mobile";
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
+    await cdp.send("Page.navigate", { url: BASE + "product.html" });
+    let ready = false;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      try {
+        ready = await cdp.eval('document.readyState === "complete" && !!document.querySelector(".packaging-caption") && !!document.getElementById("veilRange")');
+      } catch {}
+      if (ready) break;
+      await sleep(250);
+    }
+    if (!ready) throw new Error("product document did not become ready");
+    const state = await cdp.eval(`(async () => {
+      const figure = document.querySelector(".packaging-concept");
+      const img = figure.querySelector("img");
+      const caption = figure.querySelector("figcaption");
+      const hero = document.querySelector('img[data-photo="pour"]');
+      await Promise.all([img.decode(), hero.decode()]);
+      caption.scrollIntoView({block:"center", behavior:"instant"});
+      const c = caption.getBoundingClientRect(), i = img.getBoundingClientRect();
+      const captionVisible = c.width > 0 && c.height > 0 && c.top >= 0 && c.bottom <= innerHeight &&
+        [.15,.5,.85].every(f => caption.contains(document.elementFromPoint(c.left+c.width*f,c.top+c.height/2)));
+      const summary = document.querySelector(".packaging-study summary");
+      const folded = !summary.parentElement.open;
+      summary.click();
+      const proposed = summary.parentElement.open && summary.parentElement.innerText.includes("PROPOSED PACKAGING");
+      summary.click();
+      const range = document.getElementById("veilRange");
+      const original = range.value;
+      range.value = "75";
+      range.dispatchEvent(new Event("input", {bubbles:true}));
+      const veil = document.getElementById("veilPct").textContent === "75" &&
+        Number(document.getElementById("veilLayer").style.opacity) === .75;
+      range.value = original;
+      range.dispatchEvent(new Event("input", {bubbles:true}));
+      return {
+        hero: hero.currentSrc, art: img.currentSrc, artworkHeight: i.height, artworkWidth: i.width,
+        caption: caption.innerText, captionVisible, folded, proposed, veil,
+        overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      };
+    })()`);
+    const screenshot = await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true, captureBeyondViewport: false });
+    const png = Buffer.from(screenshot.data, "base64");
+    if (png.length < 10000 || png.subarray(0,8).toString("hex") !== "89504e470d0a1a0a" ||
+        png.readUInt32BE(16) !== width || png.readUInt32BE(20) !== height)
+      throw new Error("product screenshot dimensions");
+    await fs.writeFile("bluegold-product-" + name + ".png", png);
+    const expectedHero = "assets/photography/pour-" + (mobile ? "960" : "1920") + ".webp";
+    if (state.hero !== new URL(expectedHero, BASE).href ||
+        !state.art.startsWith(new URL("assets/studio/melange", BASE).href) ||
+        Math.abs(state.artworkHeight - state.artworkWidth * 941 / 1672) > 2 ||
+        !state.caption.includes("Not a photograph of a manufactured product or a tested formulation.") ||
+        !state.captionVisible || !state.folded || !state.proposed || !state.veil || state.overflow > 1)
+      throw new Error("product " + name + " contract " + JSON.stringify(state));
+    console.log("BLUEGOLD_PRODUCT_" + name.toUpperCase() + "=PASS");
+    return state;
+  }
+  const productMobile = await verifyProduct("mobile", 390, 844);
+  const productDesktop = await verifyProduct("desktop", 1440, 1000);
   const report = {
+    productMobile,
+    productDesktop,
     cinematicDesktop,
     cinematicMobile,
     initial,
