@@ -327,7 +327,41 @@ try {
   }
   const productMobile = await verifyProduct("mobile", 390, 844);
   const productDesktop = await verifyProduct("desktop", 1440, 1000);
+
+  await cdp.send("Page.navigate", { url: BASE });
+  let portalReady = false;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    try {
+      portalReady = await cdp.eval('document.readyState === "complete" && !!document.querySelector(".trai-v5-launcher") && !!document.querySelector("[data-world-id=califia]")');
+    } catch {}
+    if (portalReady) break;
+    await sleep(250);
+  }
+  if (!portalReady) throw new Error("world portal not initialized");
+  const portal = await cdp.eval(`(() => {
+    const launcher = document.querySelector(".trai-v5-launcher");
+    launcher.click();
+    const dialog = document.querySelector("dialog[open]");
+    const select = dialog?.querySelector("[data-world-id=califia]");
+    select?.click();
+    const detail = dialog?.querySelector(".trai-v5-detail");
+    const report = {
+      opened: !!dialog,
+      selected: detail?.querySelector("h3")?.textContent.includes("Queen Califia"),
+      briefing: detail?.querySelector("details summary")?.textContent === "Function briefing" && !!detail.querySelector("details p")?.textContent.trim(),
+      status: !!detail?.querySelector(".trai-v5-detail__status")?.textContent.trim(),
+      navigable: !!detail?.querySelector(".trai-v5-enter") && !!detail?.querySelector("a.trai-v5-newtab[href]"),
+      memoryAbsent: !detail?.querySelector(".trai-v5-detail__memory"),
+    };
+    dialog?.querySelector(".trai-v5-close")?.click();
+    report.closed = !!dialog && !dialog.open;
+    return report;
+  })()`);
+  if (!Object.values(portal).every(Boolean))
+    throw new Error("world portal contract " + JSON.stringify(portal));
+  console.log("BLUEGOLD_WORLD_PORTAL=PASS");
   const report = {
+    portal,
     productMobile,
     productDesktop,
     cinematicDesktop,
