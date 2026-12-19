@@ -17,6 +17,7 @@
 <link rel="canonical" href="https://bluegolddaily.com/mission.html">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Archivo:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/chapter-opening.css">
 <style>
 
 .loopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
@@ -49,6 +50,23 @@
   <h1 class="rv display">The smallest cup carries the <em>whole body</em></h1>
   <p class="lede rv">Φ-21 follows Φ-13 but is not an ingredient layer. It proposes a governed, publicly disclosed share of future purchases. No proceeds are represented as flowing today.</p>
 </div></header>
+
+<section class="chapter-opening" aria-labelledby="chapter-opening-title" data-chapter-opening>
+  <h2 id="chapter-opening-title">The path back</h2>
+  <div class="chapter-opening__deck">
+    <figure class="chapter-opening__photo">
+      <div class="chapter-opening__frame"><img src="assets/photography/ridge-960.webp" srcset="assets/photography/ridge-960.webp 960w, assets/photography/ridge-1920.webp 1920w, assets/photography/ridge-3840.webp 3840w" sizes="(max-width: 780px) 90vw, (max-width: 1888px) 54vw, 1020px" width="1920" height="1080" alt="Mountain ridges at dusk" loading="lazy" decoding="async"></div>
+      <figcaption><a class="chapter-opening__credit" href="assets/photography/credits.html#ridge" target="_blank" rel="noopener" aria-label="Photo credit: Mountain ridges at dusk">Photo credit ↗</a></figcaption>
+    </figure>
+    <div class="chapter-opening__controls" role="group" aria-label="Chapter frames" hidden>
+        <button type="button" data-photo-key="ridge" data-photo-alt="Mountain ridges at dusk" aria-pressed="true"><span aria-hidden="true">01</span> Horizon</button>
+        <button type="button" data-photo-key="carbon" data-photo-alt="Threads on a loom" aria-pressed="false"><span aria-hidden="true">02</span> Connections</button>
+        <button type="button" data-photo-key="daybreak" data-photo-alt="Sunrise colors above a forested ridge" aria-pressed="false"><span aria-hidden="true">03</span> A new day</button>
+    </div>
+  </div>
+  <p class="sr" role="status"></p>
+  <a class="chapter-opening__continue" href="organism.html">Trace the organism ↗</a>
+</section>
 <nav class="thread" aria-label="From flower to cup"><div class="thread-head"><p>From flower to cup</p><a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#melange">Studio artwork ↗</a></div><div class="thread-cut"><a class="thread-link" href="organism.html"><img loading="lazy" src="assets/photography/ridge-960.webp" sizes="(max-width:900px) 100vw, 52vw" srcset="assets/photography/ridge-960.webp 960w, assets/photography/ridge-3840.webp 3840w" alt=""><span><small>04   /   Connections</small><strong>The organism</strong><i aria-hidden="true">⟶</i></span></a><a class="thread-link" href="science.html"><img loading="lazy" src="assets/photography/optic-960.webp" sizes="(max-width:900px) 100vw, 52vw" srcset="assets/photography/optic-960.webp 960w, assets/photography/optic-3840.webp 3840w" alt=""><span><small>03   /   Evidence</small><strong>The science</strong><i aria-hidden="true">⟶</i></span></a><a class="thread-link" href="join.html"><img loading="lazy" src="assets/photography/saffron-960.webp" sizes="(max-width:900px) 100vw, 52vw" srcset="assets/photography/saffron-960.webp 960w, assets/photography/saffron-3840.webp 3840w" alt=""><span><small>06   /   Participate</small><strong>Join us</strong><i aria-hidden="true">⟶</i></span></a></div></nav>
 
 
@@ -103,6 +121,7 @@
 <site-footer></site-footer>
 
 <script src="assets/site.js"></script>
+<script src="assets/chapter-opening.js" defer></script>
 
   <script src="shared/trai-organism-v5.js" data-trai-world="bluegold" data-trai-static="true" defer></script>
 </body>

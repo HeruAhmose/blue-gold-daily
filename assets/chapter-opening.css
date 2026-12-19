@@ -1,0 +1,95 @@
+.chapter-opening {
+  --chapter-gild: #f5d188;
+  --chapter-well: #0a1118;
+  position: relative;
+  z-index: 1;
+  width: min(90vw, 1700px);
+  padding: 0;
+  margin: clamp(2rem, 6vh, 5.5rem) auto;
+  color: #f7ecd6;
+  background: var(--chapter-well);
+  border: 1px solid #ead1a539;
+}
+.chapter-opening h2 {
+  margin: 0;
+  padding: .7rem 1rem;
+  font: 500 clamp(.75rem, 1.2vw, 1.15rem)/1.5 system-ui, sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--chapter-gild);
+  border-bottom: 1px solid #ead1a539;
+}
+.chapter-opening__deck {
+  display: grid;
+  grid-template-columns: minmax(0,1.43fr) minmax(0,1fr);
+  align-items: stretch;
+}
+.chapter-opening__photo { margin: 0; min-width: 0; }
+.chapter-opening__frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #080b10;
+  aspect-ratio: 16/9;
+}
+.chapter-opening__frame .chapter-opening__ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.chapter-opening__photo img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+.chapter-opening__photo figcaption {
+  padding: .52rem .9rem;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  background: #10161a;
+}
+.chapter-opening__credit { color: #e6d5b0; font-size: .76rem; text-underline-offset: .22em; }
+.chapter-opening__controls {
+  display: grid;
+  gap: .35rem;
+  align-content: center;
+  padding: clamp(.6rem,2.4vw,2.4rem);
+  background: radial-gradient(ellipse at 0% 30%,#75513029,transparent 78%), linear-gradient(145deg,#141920,#0a1118);
+}
+.chapter-opening__controls[hidden] { display: none; }
+.chapter-opening__controls button {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  width: 100%;
+  min-height: 44px;
+  padding: .42rem .55rem;
+  border: 1px solid #ead1a539;
+  background: transparent;
+  color: #fff2d6;
+  font: 500 clamp(.8rem,1.15vw,1.2rem)/1.25 system-ui,sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.chapter-opening__controls button span { color: #edca88; font: 500 .74em/1 var(--mono); }
+.chapter-opening__controls button[aria-pressed="true"] {
+  border-color: #e0b977a6;
+  background: linear-gradient(90deg,#48361d,#211a15);
+  box-shadow: inset 2px 0 0 var(--chapter-gild);
+}
+.chapter-opening a:focus-visible, .chapter-opening button:focus-visible {
+  outline: 2px solid #ffe0aa;
+  outline-offset: 2px;
+}
+.chapter-opening__continue {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .38rem .9rem;
+  color: #ffe3b4;
+  text-underline-offset: .25em;
+}
+@media (max-width: 780px) {
+  .chapter-opening__deck { grid-template-columns: minmax(0,1fr); }
+  .chapter-opening__controls { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .25rem; }
+  .chapter-opening__controls button { font-size: .73rem; align-items: flex-start; flex-direction: column; gap: .3em; }
+}

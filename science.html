@@ -17,6 +17,7 @@
 <link rel="canonical" href="https://bluegolddaily.com/science.html">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Archivo:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/chapter-opening.css">
 <style>
 
 .ledger{border-top:1px solid var(--rule);font-family:var(--mono);font-size:.84rem}
@@ -56,6 +57,23 @@
   <h1 class="rv display">What we can <em>prove</em></h1>
   <p class="lede rv">Verified figures, working targets and planned tests.</p>
 </div></header>
+
+<section class="chapter-opening" aria-labelledby="chapter-opening-title" data-chapter-opening>
+  <h2 id="chapter-opening-title">From claim to evidence</h2>
+  <div class="chapter-opening__deck">
+    <figure class="chapter-opening__photo">
+      <div class="chapter-opening__frame"><img src="assets/photography/optic-960.webp" srcset="assets/photography/optic-960.webp 960w, assets/photography/optic-1920.webp 1920w, assets/photography/optic-3840.webp 3840w" sizes="(max-width: 780px) 90vw, (max-width: 1888px) 54vw, 1020px" width="1920" height="1080" alt="Microscope objective lenses" loading="lazy" decoding="async"></div>
+      <figcaption><a class="chapter-opening__credit" href="assets/photography/credits.html#optic" target="_blank" rel="noopener" aria-label="Photo credit: Microscope objective lenses">Photo credit ↗</a></figcaption>
+    </figure>
+    <div class="chapter-opening__controls" role="group" aria-label="Chapter frames" hidden>
+        <button type="button" data-photo-key="optic" data-photo-alt="Microscope objective lenses" aria-pressed="true"><span aria-hidden="true">01</span> Observation</button>
+        <button type="button" data-photo-key="thread" data-photo-alt="A close study of saffron threads" aria-pressed="false"><span aria-hidden="true">02</span> Material</button>
+        <button type="button" data-photo-key="pour" data-photo-alt="Tea being poured into a glass" aria-pressed="false"><span aria-hidden="true">03</span> The cup</button>
+    </div>
+  </div>
+  <p class="sr" role="status"></p>
+  <a class="chapter-opening__continue" href="layers.html">Explore the Φ layers ↗</a>
+</section>
 <nav class="thread" aria-label="From flower to cup"><div class="thread-head"><p>From flower to cup</p><a href="https://heruahmose.github.io/trai-portfolio/studio/index.html#melange">Studio artwork ↗</a></div><div class="thread-cut"><a class="thread-link" href="product.html"><img loading="lazy" src="assets/studio/melange.webp" sizes="(max-width:900px) 100vw, 52vw" srcset="assets/studio/melange.webp 1672w, assets/studio/melange-uhd.webp 3840w" alt=""><span><small>01   /   First pour</small><strong>Blue-Gold Daily</strong><i aria-hidden="true">⟶</i></span></a><a class="thread-link" href="organism.html"><img loading="lazy" src="assets/photography/ridge-960.webp" sizes="(max-width:900px) 100vw, 52vw" srcset="assets/photography/ridge-960.webp 960w, assets/photography/ridge-3840.webp 3840w" alt=""><span><small>04   /   Connections</small><strong>The organism</strong><i aria-hidden="true">⟶</i></span></a><a class="thread-link" href="mission.html"><img loading="lazy" src="assets/photography/daybreak-960.webp" sizes="(max-width:900px) 100vw, 52vw" srcset="assets/photography/daybreak-960.webp 960w, assets/photography/daybreak-3840.webp 3840w" alt=""><span><small>05   /   The return</small><strong>Φ-21</strong><i aria-hidden="true">⟶</i></span></a></div></nav>
 
 
@@ -129,6 +147,7 @@
 <site-footer></site-footer>
 
 <script src="assets/site.js"></script>
+<script src="assets/chapter-opening.js" defer></script>
 
   <script src="shared/trai-organism-v5.js" data-trai-world="bluegold" data-trai-static="true" defer></script>
 </body>
