@@ -429,7 +429,65 @@ try {
   const portalMobile = await verifyPortal(390, 844);
   const portalCompact = await verifyPortal(320, 844);
   console.log("BLUEGOLD_WORLD_PORTAL=PASS (320, 390, 1440)");
+  const chapterOpenings = [];
+  for (const width of [390, 1440]) {
+    const mobile = width === 390;
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width, height: mobile ? 844 : 1000, deviceScaleFactor: 1, mobile
+    });
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: mobile ? "reduce" : "no-preference" }]
+    });
+    for (const page of ["index", "product", "layers", "science", "organism", "mission", "join"]) {
+      const url = BASE + page + ".html";
+      await cdp.send("Page.navigate", { url });
+      let ready = false;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        try {
+          ready = await cdp.eval(`location.href === ${JSON.stringify(url)} &&
+            document.readyState === "complete" &&
+            !!document.querySelector(".chapter-opening__controls:not([hidden])")`);
+        } catch {}
+        if (ready) break;
+        await sleep(250);
+      }
+      if (!ready) throw new Error("chapter opening missing: " + page + " " + width);
+      const state = await cdp.eval(`(async () => {
+        const chapter = document.querySelector("[data-chapter-opening]");
+        const controls = [...chapter.querySelectorAll("button")];
+        const initial = chapter.querySelector(".chapter-opening__frame img");
+        await initial.decode();
+        const second = controls[1];
+        second.focus({preventScroll:true});
+        second.click();
+        for (let attempt = 0; attempt < 40 && second.getAttribute("aria-pressed") !== "true"; attempt++) {
+          await new Promise(resolve => setTimeout(resolve, 25));
+        }
+        const image = chapter.querySelector(".chapter-opening__frame img");
+        const credit = chapter.querySelector(".chapter-opening__credit");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        return {
+          active: controls.length === 3 &&
+            controls.filter(button => button.getAttribute("aria-pressed") === "true").length === 1 &&
+            second.getAttribute("aria-pressed") === "true",
+          photo: image !== initial && image.complete && image.naturalWidth > 0 &&
+            image.alt === second.dataset.photoAlt,
+          credit: credit.hash === "#" + second.dataset.photoKey,
+          focus: document.activeElement === second,
+          quiet: window.__bgAudioProbe.contexts === 0,
+          motion: reduced ? !chapter.querySelector(".chapter-opening__ghost") :
+            !!chapter.querySelector(".chapter-opening__ghost[aria-hidden=true]"),
+          contained: document.documentElement.scrollWidth <= innerWidth + 1
+        };
+      })()`);
+      if (!Object.values(state).every(Boolean))
+        throw new Error("chapter opening contract " + page + " " + width + " " + JSON.stringify(state));
+      chapterOpenings.push({ page, width, ...state });
+    }
+  }
+  console.log("BLUEGOLD_CHAPTER_OPENINGS=PASS (14 route/viewports)");
   const report = {
+    chapterOpenings,
     portal,
     portalMobile,
     portalCompact,
