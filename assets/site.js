@@ -96,8 +96,17 @@ customElements.define('site-nav', class extends HTMLElement{
   }
 });
 
-addEventListener('pointerover',function(e){var el=e.target.closest&&e.target.closest('a,button');if(el&&!el.classList.contains('soundtoggle'))TMSound.play('hover');},true);
-addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('a,button');if(el&&!el.classList.contains('soundtoggle'))TMSound.play('click');},true);
+function localSoundTarget(event){
+  var el=event.target.closest&&event.target.closest('a,button');
+  return el&&!el.closest('.soundtoggle,.trai-v5-dialog,.trai-v5-launcher')?el:null;
+}
+addEventListener('pointerover',function(e){
+  if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
+  var el=localSoundTarget(e);
+  if(!el||(e.relatedTarget instanceof Node&&el.contains(e.relatedTarget)))return;
+  TMSound.play('hover');
+},true);
+addEventListener('click',function(e){if(localSoundTarget(e))TMSound.play('click');},true);
 
 /* ---------------- <site-footer> ---------------- */
 customElements.define('site-footer', class extends HTMLElement{
