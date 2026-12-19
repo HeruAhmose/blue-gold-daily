@@ -80,6 +80,9 @@ class CDP {
 }
 
 await waitFor(BASE);
+if (!(await getText(BASE + "shared/trai-portal-sfx-v1.js")).includes("TRAIPortalSFX"))
+  throw new Error("Portal sound module missing from Blue-Gold build");
+
 await waitFor(`${CDP_HTTP}/json/version`);
 const targets = JSON.parse(await getText(`${CDP_HTTP}/json/list`));
 const target = targets.find(item => item.type === "page");
@@ -219,17 +222,25 @@ try {
     throw new Error(`opt-in failed ${JSON.stringify(enabled)}`);
 
   const before = enabled.probe.oscillators;
-  await cdp.eval(`document.querySelector('.nav .links a')?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); true`);
+  await cdp.eval(`document.querySelector('.nav .links a')?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); true`);
   await sleep(150);
   const after = await cdp.eval(`window.__bgAudioProbe.oscillators`);
-  if (after <= before) throw new Error(`hover cue missing ${before}->${after}`);
+  if (after !== before + 1) throw new Error(`expected one pointer-entry cue: ${before}->${after}`);
+  const hoverFiltering = await cdp.eval(`(() => {
+    const link = document.querySelector('.nav .links a');
+    const before = window.__bgAudioProbe.oscillators;
+    link.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'touch' }));
+    link.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse', relatedTarget: link }));
+    return window.__bgAudioProbe.oscillators === before;
+  })()`);
+  if (!hoverFiltering) throw new Error('touch or within-link motion played a duplicate hover cue');
 
   await cdp.eval(
     `document.querySelector('[data-bluegold-sound]')?.click(); true`
   );
   await sleep(150);
   const mutedBefore = await cdp.eval(`window.__bgAudioProbe.oscillators`);
-  await cdp.eval(`document.querySelector('.nav .links a')?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); true`);
+  await cdp.eval(`document.querySelector('.nav .links a')?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' })); true`);
   await sleep(150);
   const mutedAfter = await cdp.eval(`window.__bgAudioProbe.oscillators`);
   if (mutedAfter !== mutedBefore)
