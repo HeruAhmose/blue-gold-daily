@@ -183,7 +183,8 @@ try {
     return state;
   }
 
-  const cinematicDesktop = await verifyCinematic("desktop", "assets/photography/saffron-1920.webp", 1920, 1080, 1440, 1000);
+  // The saffron photo here is a small credit thumbnail, not the lead artwork.
+  const cinematicDesktop = await verifyCinematic("desktop", "assets/photography/saffron-960.webp", 960, 540, 1440, 1000);
 
   const initial = await cdp.eval(`(() => {
     const button = document.querySelector('[data-bluegold-sound]');
