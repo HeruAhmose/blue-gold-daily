@@ -187,6 +187,9 @@ hr.rule{height:1px;background:var(--rule);border:0;margin:0}
 .mast-plate figcaption{position:absolute;z-index:2;bottom:1.25rem;right:var(--gutter)}
 .golden-concept{margin-block:5rem}
 .golden-concept img{width:100%;height:auto}
+.golden-study{margin:0;border:1px solid #d8aa4350;background:#090d13}
+.golden-study img{display:block;width:100%;height:auto}
+.golden-study figcaption{padding:.9rem 1rem;border-top:1px solid #d8aa4350;color:#eadbc3;font:.83rem/1.55 var(--mono)}
 .masthead::after{pointer-events:none}
 .masthead .wrap{padding-bottom:2rem}
 @media(max-width:760px){
