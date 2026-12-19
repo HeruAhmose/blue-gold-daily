@@ -93,3 +93,15 @@
   .chapter-opening__controls { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .25rem; }
   .chapter-opening__controls button { font-size: .73rem; align-items: flex-start; flex-direction: column; gap: .3em; }
 }
+
+.layers-arrival{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;border:0;margin:0;background:#08090d;color:#fbebd0}
+.layers-arrival[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.layers-arrival__stage{position:relative;isolation:isolate;overflow:hidden}
+.layers-arrival__stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.layers-arrival__bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem max(1rem,4vw);border-top:1px solid #d6a33a66;background:#0d0b0a}
+.layers-arrival__bar p{margin:0;font:600 clamp(1.15rem,3vw,2rem)/1.15 var(--serif)}
+.layers-arrival__bar a{color:#f3ce86;text-underline-offset:.25em}
+.layers-arrival__actions{display:flex;gap:.55rem;flex-wrap:wrap}
+.layers-arrival__actions button{min-height:44px;padding:.5rem .85rem;border:1px solid #d6a33a85;background:#13100c;color:#f9e6c5;font:inherit}
+.layers-arrival__actions button:focus-visible,.layers-arrival__bar a:focus-visible{outline:2px solid #ffdc94;outline-offset:3px}
+@media (max-width:600px){.layers-arrival__stage img{object-fit:contain}}
