@@ -143,9 +143,10 @@ body #threshold .studio-plate{position:absolute;inset:0;display:block;z-index:2;
 body #threshold .studio-plate img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:66% center}
 body #threshold .studio-plate:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090c12 2%,#090c12dc 28%,#090c1269 47%,transparent 72%),linear-gradient(0deg,#090c12ef,transparent 20%)}
 body #threshold .studio-meta{position:absolute;bottom:10%;z-index:4;background:none;right:5%;border:0}
-body #threshold .th-art{position:absolute;inset:auto auto 0 0;width:52%;height:auto;z-index:4;pointer-events:none}
+body #threshold .th-art{position:absolute;inset:auto auto 0 0;width:52%;height:auto;z-index:4;pointer-events:none;overflow:visible}
 body #threshold .th-art picture{display:block;position:absolute;width:3rem;height:2.1rem;left:5.7vw;bottom:1.6rem;opacity:.9;overflow:hidden}
 body #threshold .th-art figcaption{pointer-events:auto;left:calc(5.7vw + 3.5rem);bottom:1.65rem;right:auto;max-width:none}
+body #threshold .th-art figcaption a{display:inline-block;white-space:nowrap}
 body #threshold .cue{display:none}
 body .wrap{max-width:88vw;padding-inline:0}
 body header.masthead{min-height:85svh}
