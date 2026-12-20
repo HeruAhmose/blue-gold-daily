@@ -286,7 +286,7 @@ try {
     let ready = false;
     for (let attempt = 0; attempt < 40; attempt++) {
       try {
-        ready = await cdp.eval('document.readyState === "complete" && !!document.querySelector(".packaging-caption") && !!document.getElementById("veilRange")');
+        ready = await cdp.eval('document.readyState === "complete" && !!document.querySelector(".packaging-caption") && !!document.getElementById("veilRange") && !!document.querySelector("button.trai-v5-launcher")');
       } catch {}
       if (ready) break;
       await sleep(250);
