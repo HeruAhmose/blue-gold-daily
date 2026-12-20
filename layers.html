@@ -92,7 +92,15 @@ var L=[
  {i:'Φ-21',n:'Sovereignty Loop',hex:'#D6A33A',role:'SYSTEM RETURN',m:'The wheel, and the return to the community.',f:'Not an ingredient. This layer connects the product system to community-facing infrastructure and regenerative return.',g:'TECHBRIDGE · PEOPLES FOUNDATION · REPRESENTATION · CONCORD · BLACK-OWNED AGRICULTURE'}
 ];
 var st=document.getElementById('stack'), spine=document.getElementById('phiSpine'), buttons=[];
-function activate(k,scroll){buttons.forEach(function(b,i){b.setAttribute('aria-expanded',i===k?'true':'false');b.nextElementSibling.classList.toggle('open',i===k);});document.querySelectorAll('.phi-node').forEach(function(n,i){n.setAttribute('aria-pressed',i===k?'true':'false');});if(scroll&&buttons[k])buttons[k].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});}
+function activate(k,fromAtlas){
+  buttons.forEach(function(b,i){b.setAttribute('aria-expanded',i===k?'true':'false');b.nextElementSibling.classList.toggle('open',i===k);});
+  document.querySelectorAll('.phi-node').forEach(function(n,i){n.setAttribute('aria-pressed',i===k?'true':'false');});
+  if(fromAtlas&&buttons[k]){
+    // Continue keyboard navigation at the layer this shortcut revealed.
+    buttons[k].focus({preventScroll:true});
+    buttons[k].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  }
+}
 L.forEach(function(x,k){
   var wrap=document.createElement('div');wrap.className='lyr-wrap';wrap.style.setProperty('--layer',x.hex);
   var b=document.createElement('button');b.className='lyr';b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','p'+k);b.innerHTML='<span class="i">'+x.i+'</span><span class="n display">'+x.n+'</span><span class="sig" aria-hidden="true"><i></i><i></i><i></i></span>';
