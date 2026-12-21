@@ -130,8 +130,8 @@ customElements.define('site-footer', class extends HTMLElement{
           '<a href="organism.html#califia">Queen Califia CyberAI</a>'+
           '<a href="organism.html#techbridge">TechBridge Collective</a></div>'+
         '<div><h5>Contact</h5>'+
-          '<a href="join.html">Waitlist</a>'+
-          '<a href="join.html">Partner enquiries</a>'+
+          '<a href="join.html#waitForm">Waitlist</a>'+
+          '<a href="join.html#partnerForm">Partner enquiries</a>'+
           '<a href="https://github.com/HeruAhmose" rel="noopener" target="_blank">GitHub ↗</a></div>'+
       '</div>'+
       '<p class="legal">These statements have not been evaluated by the Food and Drug Administration. '+
