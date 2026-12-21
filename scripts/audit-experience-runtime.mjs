@@ -371,6 +371,60 @@ try {
   const productMobile = await verifyProduct("mobile", 390, 844);
   const productDesktop = await verifyProduct("desktop", 1440, 1000);
 
+  async function verifyJoinLinks(width, height) {
+    const mobile = width < 700;
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
+    async function ready(expression) {
+      for (let attempt = 0; attempt < 40; attempt++) {
+        try { if (await cdp.eval(expression)) return; } catch {}
+        await sleep(250);
+      }
+      throw new Error("Join navigation did not settle: " + expression);
+    }
+    const verified = [];
+    for (const [id, field] of [["waitForm", "wEmail"], ["partnerForm", "pRole"]]) {
+      await cdp.send("Page.navigate", { url: BASE + "layers.html" });
+      const selector = "footer a[href='join.html#" + id + "']";
+      const quotedSelector = JSON.stringify(selector);
+      await ready("location.pathname.endsWith('/layers.html') && !!document.querySelector(" + quotedSelector + ")");
+      const point = await cdp.eval(`(() => {
+        const link = document.querySelector(${quotedSelector});
+        if (!${mobile}) link.focus();
+        link.scrollIntoView({ block: "center", behavior: "instant" });
+        const r = link.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      })()`);
+      if (mobile) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } else {
+        await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+        await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+      }
+      const fragmentCondition = `location.pathname.endsWith('/join.html') && location.hash === '#${id}' && document.activeElement.id === '${id}'`;
+      await ready(fragmentCondition);
+      await ready(`(() => {
+        const target = document.getElementById('${id}');
+        const r = target.getBoundingClientRect();
+        return r.top >= 0 && r.top < innerHeight && Number(getComputedStyle(target.parentElement).opacity) === 1;
+      })()`);
+      if (!mobile) {
+        await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+        await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+        await ready(`document.activeElement.id === '${field}'`);
+      }
+      await cdp.send("Page.navigate", { url: BASE + "join.html#" + id });
+      await ready(fragmentCondition);
+      verified.push(id);
+    }
+    await cdp.send("Page.navigate", { url: BASE + "join.html" });
+    await ready("location.pathname.endsWith('/join.html') && !location.hash && document.readyState === 'complete' && !document.activeElement.matches('#waitForm, #partnerForm')");
+    return { width, mobile, verified };
+  }
+  const joinDesktop = await verifyJoinLinks(1440, 1000);
+  const joinMobile = await verifyJoinLinks(390, 844);
+
   async function verifyPortal(width, height) {
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width, height, deviceScaleFactor: 1, mobile: width < 800,
@@ -489,6 +543,8 @@ try {
   console.log("BLUEGOLD_CHAPTER_OPENINGS=PASS (14 route/viewports)");
   const report = {
     chapterOpenings,
+    joinDesktop,
+    joinMobile,
     portal,
     portalMobile,
     portalCompact,
