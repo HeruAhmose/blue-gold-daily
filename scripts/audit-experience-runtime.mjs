@@ -414,6 +414,8 @@ try {
         await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
         await ready(`document.activeElement.id === '${field}'`);
       }
+      await cdp.send("Page.navigate", { url: "about:blank" });
+      await ready("location.href === 'about:blank'");
       await cdp.send("Page.navigate", { url: BASE + "join.html#" + id });
       await ready(fragmentCondition);
       verified.push(id);
