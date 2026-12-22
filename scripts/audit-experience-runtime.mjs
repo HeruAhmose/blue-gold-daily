@@ -565,7 +565,58 @@ try {
     }
   }
   console.log("BLUEGOLD_CHAPTER_OPENINGS=PASS (16 route/viewports)");
+  const layerAtlas = [];
+  const expectedLayerIndexes = ["Φ-1","Φ-0","Φ-2","Φ-3","Φ-5","Φ-8","Φ-13","Veil","Φ-21"];
+  for (const width of [320,390,768,1440,3840]) {
+    const mobile = width < 500;
+    await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:width===320?568:mobile?844:1000,deviceScaleFactor:1,mobile});
+    await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:mobile});
+    await cdp.send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+    await cdp.send("Page.navigate",{url:BASE+"layers.html"});
+    for(let i=0;i<60;i++){
+      if(await cdp.eval("location.pathname.endsWith('/layers.html') && document.querySelectorAll('.phi-node').length === 9").catch(()=>false))break;
+      await sleep(100);
+    }
+    const shapes = new Set();
+    for(let index=0;index<9;index++){
+      const point=await cdp.eval(`(() => {const n=document.querySelectorAll('.phi-node')[${index}];n.focus({preventScroll:true});n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()`);
+      await sleep(100);
+      if(mobile){
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      }else{
+        await cdp.send("Input.dispatchKeyEvent",{type:"keyDown",key:" ",code:"Space",windowsVirtualKeyCode:32});
+        await cdp.send("Input.dispatchKeyEvent",{type:"keyUp",key:" ",code:"Space",windowsVirtualKeyCode:32});
+      }
+      const state=await cdp.eval(`(() => {const nodes=[...document.querySelectorAll('.phi-node')],a=document.querySelector('.layer-atlas').getBoundingClientRect(),p=[...document.querySelectorAll('.pnl')],n=nodes[${index}];return {
+        index:document.querySelector('#phiIndex').textContent.split(' / ')[0],
+        name:document.querySelector('#phiName').textContent===n.querySelector('.node-name').textContent,
+        cue:document.querySelector('#phiCue').textContent===p[${index}].querySelector('.myth').textContent,
+        active:n.getAttribute('aria-pressed')==='true'&&nodes.filter(x=>x.getAttribute('aria-pressed')==='true').length===1,
+        expanded:!p[${index}].inert&&p.filter(x=>x.inert).length===8&&p[${index}].previousElementSibling.getAttribute('aria-expanded')==='true',
+        fit:nodes.every(b=>{const r=b.getBoundingClientRect(),t=b.querySelector('.node-name');return r.left>=a.left&&r.right<=a.right&&r.top>=a.top&&r.bottom<=a.bottom&&r.height>=44&&t.scrollWidth<=t.clientWidth+1;}),
+        overflow:document.documentElement.scrollWidth>innerWidth+1,
+        cueVisible:innerWidth>=500||(()=>{const c=document.querySelector('#phiCue').getBoundingClientRect(),h=document.querySelector('.nav').getBoundingClientRect();return c.top>=h.bottom&&c.bottom<=innerHeight+1;})(),
+        shape:document.querySelector('#phiInsignia svg').innerHTML
+      };})()`);
+      if(state.index!==expectedLayerIndexes[index]||!state.name||!state.cue||!state.active||!state.expanded||!state.fit||state.overflow||!state.cueVisible||!state.shape)throw Error("Phi atlas layer "+width+"/"+index+" "+JSON.stringify(state));
+      shapes.add(state.shape);
+    }
+    if(shapes.size!==9)throw Error("Phi atlas distinct vector symbols "+width);
+    if(mobile){
+      const point=await cdp.eval(`(() => {const b=document.querySelector('#phiChoose');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()`);
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      if(!await cdp.eval(`(() => {const n=document.querySelectorAll('.phi-node')[8],r=n.getBoundingClientRect(),h=document.querySelector('.nav').getBoundingClientRect();return document.activeElement===n&&r.top>=h.bottom&&r.bottom<=innerHeight+1;})()`))throw Error("Phi atlas choose focus "+width);
+    }
+    await cdp.eval("document.querySelector('#phiDetail').focus();document.querySelector('#phiDetail').click()");
+    if(!await cdp.eval("document.activeElement===document.querySelectorAll('.lyr')[8]"))throw Error("Phi atlas detail focus");
+    layerAtlas.push({width,layers:9,uniqueVectors:9,detailFocus:true});
+  }
+  await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:false});
+  console.log("BLUEGOLD_PHI_ATLAS=PASS (45 visual/interaction checks)");
   const report = {
+    layerAtlas,
     chapterOpenings,
     joinDesktop,
     joinMobile,
