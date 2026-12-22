@@ -9,7 +9,17 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { inspectHtml } from './inspect-html.mjs';
 
+const photoCreditsPath = 'assets/photography/credits.html';
+const photoSourcesPath = 'assets/photography/sources.json';
+const hasPhotography = existsSync(photoCreditsPath) || existsSync(photoSourcesPath);
 const pages = readdirSync('.').filter((f) => f.endsWith('.html'));
+if (hasPhotography) {
+  if (!existsSync(photoCreditsPath) || !existsSync(photoSourcesPath)) {
+    console.error('Missing photography credits or source manifest.');
+    process.exit(1);
+  }
+  pages.push(photoCreditsPath);
+}
 let fail = 0;
 const documents = new Map(pages.map(page => [page, inspectHtml(readFileSync(page, 'utf8'))]));
 
@@ -43,6 +53,18 @@ for (const page of pages) {
         console.error(`✗ ${page} → ${ref}  (no matching id)`);
         fail++;
       }
+    }
+  }
+}
+
+if (hasPhotography) {
+  const photoCredits = documents.get(photoCreditsPath);
+  const photoSources = JSON.parse(readFileSync(photoSourcesPath, 'utf8'));
+  for (const name of Object.keys(photoSources)) {
+    const matches = photoCredits.references.filter(({ name: attr, value }) => attr === 'href' && value === `${name}-3840.webp`);
+    if (matches.length !== 1) {
+      console.error(`Expected exactly one full-resolution photograph link: ${name}`);
+      fail++;
     }
   }
 }
