@@ -487,15 +487,16 @@ try {
   const portalCompact = await verifyPortal(320, 844);
   console.log("BLUEGOLD_WORLD_PORTAL=PASS (320, 390, 1440)");
   const chapterOpenings = [];
-  for (const width of [390, 1440]) {
-    const mobile = width === 390;
+  for (const width of [320, 390, 1440]) {
+    const mobile = width < 768;
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width, height: mobile ? 844 : 1000, deviceScaleFactor: 1, mobile
     });
     await cdp.send("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: mobile ? "reduce" : "no-preference" }]
     });
-    for (const page of ["index", "product", "layers", "science", "organism", "mission", "join"]) {
+    const pages = width === 320 ? ["organism", "join"] : ["index", "product", "layers", "science", "organism", "mission", "join"];
+    for (const page of pages) {
       const url = BASE + page + ".html";
       await cdp.send("Page.navigate", { url });
       let ready = false;
@@ -534,7 +535,7 @@ try {
           quiet: window.__bgAudioProbe.contexts === 0,
           motion: reduced ? !chapter.querySelector(".chapter-opening__ghost") :
             !!chapter.querySelector(".chapter-opening__ghost[aria-hidden=true]"),
-          contained: document.documentElement.scrollWidth <= innerWidth + 1
+          contained: (${width} >= 768 || document.documentElement.clientWidth === ${width}) && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
         };
       })()`);
       if (!Object.values(state).every(Boolean))
@@ -542,7 +543,7 @@ try {
       chapterOpenings.push({ page, width, ...state });
     }
   }
-  console.log("BLUEGOLD_CHAPTER_OPENINGS=PASS (14 route/viewports)");
+  console.log("BLUEGOLD_CHAPTER_OPENINGS=PASS (16 route/viewports)");
   const report = {
     chapterOpenings,
     joinDesktop,
