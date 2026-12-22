@@ -50,6 +50,7 @@ const required = [
   ['Foundation evidence boundary', /no IRS determination (?:or recognition (?:is )?|represented)/i],
   ['Formspree visitor disclosure', /Submission is delivered by Formspree/i],
   ['manufacturing status boundary', /No manufacturing agreement is represented/i],
+  ['dated historical filing', /provisional filed Dec 11, 2025 · 63\/934,269/i],
 ];
 
 for (const [label, pattern] of required) {
@@ -65,6 +66,7 @@ const forbidden = [
   ['retired Foundation status', /EIN obtained\s*·\s*exemption pending/i],
   ['incorrect Foundation subsection case', /508\(c\)\(1\)\(a\)/],
   ['misstated utility filing', /filed utility patent/i],
+  ['active owner patent status', /patent[- ]pending|patent applicant|patent estate|has a U\.S\. provisional application/i],
   ['holding-company framing', /seven ventures as organs/i],
   ['unverified manufacturing partner', /with our manufacturing partner/i],
   ['personal-portfolio IP framing', /portfolio['’]s deepest IP/i],
