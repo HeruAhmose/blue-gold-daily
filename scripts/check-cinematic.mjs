@@ -32,4 +32,13 @@ for (const [id, source] of Object.entries(sources)) {
 }
 assert.ok(page.includes('data-photo="saffron"'));
 assert.ok(page.includes('href="assets/photography/credits.html#saffron"'));
+// Keep the actual archive design accessible without using its enlarged derivative
+// as a responsive source. The original photograph masters are a separate ledger.
+const packaging = readFileSync(root + "assets/studio/melange.webp");
+assert.equal(createHash("sha256").update(packaging).digest("hex"), "e3d84b7808b08191cbcbc84212f48e09356caaa655f1f2ebc84ee4e85532a3c4");
+for (const file of ["index.html","product.html","layers.html","science.html","organism.html","mission.html","join.html"]) {
+  const html = readFileSync(root + file, "utf8");
+  assert.ok(!html.includes("assets/studio/melange-uhd.webp"), file + " must not request enlarged packaging art");
+}
+assert.match(readFileSync(root + "product.html","utf8"), /AI-generated packaging concept · original 1672 × 941/);
 console.log("BLUEGOLD_CINEMATIC_ASSET_CONTRACT=PASS");
