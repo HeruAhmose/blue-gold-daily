@@ -5,10 +5,7 @@ on:
     - cron: "10 14 * * 1"
   pull_request:
     branches: [main]
-    paths:
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/dependency-audit.yml"
+    # This job is required for every pull request, including content-only changes.
   workflow_dispatch: {}
 
 permissions:
