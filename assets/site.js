@@ -156,7 +156,7 @@ customElements.define('page-pager', class extends HTMLElement{
     html += prev ? '<a href="'+prev.h+'"><div class="k">← Previous</div><div class="t display">'+prev.t+'</div></a>'
                  : '<a href="index.html"><div class="k">← Back</div><div class="t display">Threshold</div></a>';
     html += next ? '<a class="n" href="'+next.h+'"><div class="k">Next →</div><div class="t display">'+next.t+'</div></a>'
-                 : '<a class="n" href="join.html"><div class="k">Next →</div><div class="t display">Join</div></a>';
+                 : '<a class="n" href="index.html"><div class="k">Return to start →</div><div class="t display">Threshold</div></a>';
     html += '</div>';
     this.innerHTML = html;
   }
