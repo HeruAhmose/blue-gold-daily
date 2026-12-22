@@ -1,0 +1,236 @@
+name: Portfolio assurance evidence
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-history-secret-scan:
+    if: github.head_ref == 'security/portfolio-assurance-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        repo:
+          - QueenCalifia-CyberAI
+          - techbridge-collective
+          - tamerian-materials
+          - peoples-portfolio
+          - blue-gold-daily
+          - trai-portfolio
+    env:
+      TARGET_REPO: ${{ matrix.repo }}
+      SCANNER: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    steps:
+      - name: Scan public branch and tag history without publishing secret material
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          git clone --bare --no-local "https://github.com/HeruAhmose/${TARGET_REPO}.git" "$work/repo"
+          git -C "$work/repo" rev-parse refs/heads/main
+          printf '[extend]\nuseDefault = true\n' > "$work/config.toml"
+          touch "$work/.gitleaksignore"
+          docker pull "$SCANNER"
+          set +e
+          docker run --rm --network none --read-only --user "$(id -u):$(id -g)" \
+            -v "$work:/audit:rw" -w /audit "$SCANNER" git \
+            --config /audit/config.toml --gitleaks-ignore-path /audit/.gitleaksignore \
+            --ignore-gitleaks-allow --log-opts="--all" --redact=100 --exit-code 10 \
+            --report-format json --report-path /audit/findings.json /audit/repo \
+            > "$work/scan.log" 2>&1
+          result=$?
+          set -e
+          if [ "$result" -ne 0 ] && [ "$result" -ne 10 ]; then
+            echo "::error::History scanner execution failed with exit code $result."
+            exit "$result"
+          fi
+          if [ "$result" -eq 10 ]; then
+            python -c 'import collections,json,re,sys; a=json.load(open(sys.argv[1])); print("Historical findings:",len(a)); print("Rule counts:",json.dumps(dict(collections.Counter(x["RuleID"] if re.fullmatch(r"[a-zA-Z0-9_-]{1,100}",x.get("RuleID","")) else "other" for x in a)),sort_keys=True))' "$work/findings.json"
+          else
+            echo "Historical findings: 0"
+          fi
+          mkdir "$work/main-tree"
+          git -C "$work/repo" archive refs/heads/main | tar -x -C "$work/main-tree"
+          set +e
+          docker run --rm --network none --read-only --user "$(id -u):$(id -g)" \
+            -v "$work:/audit:rw" -w /audit "$SCANNER" dir \
+            --config /audit/config.toml --gitleaks-ignore-path /audit/.gitleaksignore \
+            --ignore-gitleaks-allow --redact=100 --exit-code 10 \
+            --report-format json --report-path /audit/main-findings.json /audit/main-tree \
+            > "$work/main-scan.log" 2>&1
+          current=$?
+          set -e
+          if [ "$current" -eq 10 ]; then
+            python -c 'import collections,json,re,sys; a=json.load(open(sys.argv[1])); print("Current main-tree findings:",len(a)); print("Current rule counts:",json.dumps(dict(collections.Counter(x["RuleID"] if re.fullmatch(r"[a-zA-Z0-9_-]{1,100}",x.get("RuleID","")) else "other" for x in a)),sort_keys=True))' "$work/main-findings.json"
+          elif [ "$current" -eq 0 ]; then
+            echo "Current main-tree findings: 0"
+          else
+            echo "::error::Main-tree scanner execution failed with exit code $current."
+            exit "$current"
+          fi
+          # Encrypt location-only metadata before it leaves the runner.
+          if [ "$TARGET_REPO" = "QueenCalifia-CyberAI" ] || [ "$TARGET_REPO" = "techbridge-collective" ]; then
+            cat > "$work/recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIELzCCApegAwIBAgIUekWHhhQjFGXDy2SANB5KhLZAt2swDQYJKoZIhvcNAQEL
+          BQAwJzElMCMGA1UEAwwcUUMgcmVkYWN0ZWQgcmVwb3J0IHJlY2lwaWVudDAeFw0y
+          NjEyMDQwMTQyNTlaFw0yNjEyMTEwMTQyNTlaMCcxJTAjBgNVBAMMHFFDIHJlZGFj
+          dGVkIHJlcG9ydCByZWNpcGllbnQwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGK
+          AoIBgQDU0jWMEv+l30E4rbwt6hDosAnD4gkRpuWteVDvBSTkE2niMcYmsdHU8JjV
+          LiYpZVWPWCW9ibjG2+wsfhqQBeLARBtPYeVC1TkfshFxOYz/bl73wh/8Dpu2SWil
+          H9Yc37vvr8fz/ReFb0uCHPq9+gN7Y1PJtxhufpDS45wTA10NKt4sEKqBHzQz1IgP
+          DBA30eagMCPmUnUD7ZAWpLfXRV0mT43lMr7XyiZgHOqH3THCppnTM4mCmjLS4D7u
+          ojSs5KSOEsgtmp1mXF69stIpH/IPW2n5sahvOaZQ+1tmISbycscwH9gKZXWD/1wz
+          ptGW1Rlkehe+jWuWmqX0I8fiuILMhf6v9lTQiKcMMA9LL7D2Zn1jjE14firlW1Kq
+          lZpSDSdG0bxX/iLZMETEJ2a+11AHCtthZQA+BK4TRbSNmY8tEuW6yXucapouebWA
+          hRrKUEKM67XB3xzXiT/vgUDu6cv08IGyaKVYvaKIW+mQyvFMhpdiSIr7HJjLzAgp
+          G7pB9UsCAwEAAaNTMFEwHQYDVR0OBBYEFG7X2fZKDyDf+dzXWsCUuWlpCJ3wMB8G
+          A1UdIwQYMBaAFG7X2fZKDyDf+dzXWsCUuWlpCJ3wMA8GA1UdEwEB/wQFMAMBAf8w
+          DQYJKoZIhvcNAQELBQADggGBALr4o8x6PrqCztoXAnc3Q7lOYduOkCV/DztENdlH
+          OZkSjTbqHf/8y4pQYt1QQKGpBB+SWWZPxch0YKtOk5bTgbqIdMo1Njiao5JC4FR7
+          5IpHmJtAiFUih/umR5jPhd2arsLOsVnHBJ4uiPqZk26rp/OdcVcUr1Ok+6XZiMjX
+          ZkPlc27YQmquWCxW3vgxDdKSD7qa0QagFev+3Q16TX6/I4D0sSL/pO15vvjkFJEg
+          piTvXe+biAMHqlNpcgMyhK365FbgL2VMyftxbGmT12kxPBlORXW6OmL7UVcQz1gO
+          dRNR8kFPfVGuklhfp6Wd0uPCUEcyTvOHkMDmACOKjFFXZxOoJvP/ujKIAgYh00KR
+          pNfVZ6ftghd+g6hg/xmE1v1wFBVboQ4nbphhM8BEyyjkFw7qR+KRTeUk3dQiCeti
+          r3tC+CAtA94ZMVXD8wKWVaSt1XI3HBr69iVCRzSb1/89CUp4H+3DpanHAiz9JeeB
+          Thnn+XWEqT9DMMJTh5AygFLKgg==
+          -----END CERTIFICATE-----
+          CERT
+            python - "$work" <<'PY'
+          import json, pathlib, subprocess, sys
+          root = pathlib.Path(sys.argv[1])
+          import os, re
+          target = os.environ["TARGET_REPO"]
+          assert target in {"QueenCalifia-CyberAI", "techbridge-collective"}
+          fields = ("RuleID", "File", "StartLine", "EndLine", "StartColumn", "EndColumn")
+          def locations(name, historical):
+              report = root / name
+              items = json.loads(report.read_text()) if report.exists() else []
+              output = []
+              for item in items:
+                  row = {k: item.get(k) for k in fields}
+                  if historical:
+                      commit = item.get("Commit", "")
+                      if not re.fullmatch(r"[0-9a-f]{40,64}", commit):
+                          raise ValueError("Invalid historical commit identifier")
+                      row["Commit"] = commit
+                  output.append(row)
+              return output
+          result = {"repository": "HeruAhmose/" + target,
+                    "main_commit": subprocess.check_output(["git", "-C", str(root/"repo"), "rev-parse", "refs/heads/main"], text=True).strip(),
+                    "history": locations("findings.json", True),
+                    "current": locations("main-findings.json", False)}
+          (root/"locations.json").write_text(json.dumps(result))
+          PY
+            openssl cms -encrypt -binary -aes-256-gcm -in "$work/locations.json" \
+              -outform DER -out "$RUNNER_TEMP/qc-location-report.cms" "$work/recipient.pem"
+            test -s "$RUNNER_TEMP/qc-location-report.cms"
+            echo "Encrypted location-only report prepared; no credential values included."
+          fi
+          # Classify contexts locally; never print source lines, paths, hashes, or values.
+          if [ "$result" -eq 10 ] || [ "$current" -eq 10 ]; then
+            python - "$work" <<'PY'
+          import collections, json, pathlib, re, subprocess, sys
+          root = pathlib.Path(sys.argv[1])
+          for scope, report in (("history", "findings.json"), ("current", "main-findings.json")):
+              p = root / report
+              if not p.exists():
+                  continue
+              counts = collections.Counter()
+              for item in json.loads(p.read_text()):
+                  rule = item.get("RuleID", "")
+                  rule = rule if rule in {"generic-api-key", "stripe-access-token", "jwt"} else "other"
+                  raw_path = str(item.get("File", ""))
+                  rel = raw_path.removeprefix("/audit/main-tree/").removeprefix("main-tree/")
+                  parts = pathlib.PurePosixPath(rel).parts
+                  if any(x.lower() in {"tests", "test", "__tests__", "fixtures", "testdata", "mocks", "__mocks__"} for x in parts) or re.search(r"(?:^|/)(?:test_[^/]+|[^/]+\.(?:test|spec)\.[^/]+)$", rel, re.I):
+                      context = "test-or-fixture-path"
+                  elif rel.startswith(".github/") or re.search(r"(?:^|/)(?:docker-compose[^/]*|Dockerfile[^/]*|render\.yaml)$", rel, re.I):
+                      context = "automation-or-deployment"
+                  elif re.search(r"(?:^|/)(?:docs|examples|samples)/|(?:^|/)\.env\.(?:example|sample|template)$|\.md$", rel, re.I):
+                      context = "documentation-or-example"
+                  else:
+                      context = "other-source"
+                  qualifier = "not-assessed"
+                  if rule == "stripe-access-token":
+                      qualifier = "mode-unknown"
+                      try:
+                          if scope == "history":
+                              commit = item.get("Commit", "")
+                              if not re.fullmatch(r"[0-9a-f]{40,64}", commit):
+                                  raise ValueError()
+                              data = subprocess.check_output(["git", "-C", str(root / "repo"), "show", f"{commit}:{rel}"], stderr=subprocess.DEVNULL, timeout=10)
+                          else:
+                              tree = (root / "main-tree").resolve()
+                              source = (tree / rel).resolve()
+                              if not source.is_relative_to(tree):
+                                  raise ValueError()
+                              data = source.read_bytes()
+                          lines = data.decode("utf-8", errors="replace").splitlines()
+                          start = max(0, int(item.get("StartLine", 1))-1)
+                          end = max(start+1, int(item.get("EndLine", start+1)))
+                          modes = set(re.findall(r"\b(?:sk|rk|pk)_(test|live)_[A-Za-z0-9]+", "\n".join(lines[start:end])))
+                          qualifier = "test-prefix" if modes == {"test"} else "live-prefix" if modes == {"live"} else "mixed-prefix" if modes else "mode-unknown"
+                      except Exception:
+                          pass
+                  counts[(rule, context, qualifier)] += 1
+              print("Redacted context summary:", scope, json.dumps([{"rule": k[0], "context": k[1], "qualifier": k[2], "count": v} for k,v in sorted(counts.items())]))
+          PY
+          fi
+          if [ "$result" -eq 10 ] || [ "$current" -eq 10 ]; then
+            echo "::error::Potential secret findings require private review and possible rotation."
+            exit 10
+          fi
+          echo "Gitleaks completed: no findings in either scope."
+
+      - name: Upload encrypted history and current location metadata
+        if: always() && (matrix.repo == 'QueenCalifia-CyberAI' || matrix.repo == 'techbridge-collective')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: encrypted-location-report-${{ matrix.repo }}
+          path: ${{ runner.temp }}/qc-location-report.cms
+          if-no-files-found: error
+          retention-days: 1
+
+  public-endpoint-probes:
+    if: github.head_ref == 'security/portfolio-assurance-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify DNS, TLS and HTTP without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for url in \
+            https://bluegolddaily.com/ \
+            https://www.bluegolddaily.com/ \
+            https://heruahmose.github.io/blue-gold-daily/ \
+            https://heruahmose.github.io/blue-gold-daily/deploy-commit.txt \
+            https://qc.tamerian-materials.com/healthz \
+            https://queencalifia-cyberai.onrender.com/healthz \
+            https://heruahmose.github.io/QueenCalifia-CyberAI/ \
+            https://heruahmose.github.io/peoples-portfolio/ \
+            https://heruahmose.github.io/trai-portfolio/ \
+            https://techbridge-collective.org/ \
+            https://tamerian-materials.com/; do
+            host="${url#https://}"
+            host="${host%%/*}"
+            echo "Checking $url"
+            if getent ahosts "$host" >/dev/null; then echo "DNS: resolved"; else echo "DNS: unresolved"; failed=1; fi
+            if ! curl --fail --silent --show-error --location --max-redirs 5 \
+              --proto '=https' --proto-redir '=https' --connect-timeout 8 --max-time 25 \
+              --output /dev/null --write-out 'HTTP=%{http_code} TLS_verify=%{ssl_verify_result}\n' "$url"; then
+              failed=1
+            fi
+          done
+          exit "$failed"
