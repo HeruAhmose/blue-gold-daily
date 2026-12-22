@@ -136,7 +136,7 @@ customElements.define('site-footer', class extends HTMLElement{
       '</div>'+
       '<p class="legal">These statements have not been evaluated by the Food and Drug Administration. '+
       'This product is not intended to diagnose, treat, cure or prevent any disease. Blue-Gold Daily is in development; '+
-      'formulation is subject to change through bench, stability and sensory work with our manufacturing partner. '+
+      'the formulation remains subject to bench, stability and sensory work. No manufacturing agreement is represented. '+
       'Affron® and Lepticrosalides® are registered trademarks of Pharmactive Biotech Products, S.L.U. '+
       'Colour additives are used only within their authorized food categories. Sovereignty and ownership language describes '+
       'economic structure and community benefit. Representation initiatives concern inclusion in research and access to benefit. '+

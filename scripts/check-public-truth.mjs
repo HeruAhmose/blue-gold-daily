@@ -49,6 +49,7 @@ const required = [
   ['canonical Queen Califia route', /https:\/\/heruahmose\.github\.io\/QueenCalifia-CyberAI\//],
   ['Foundation evidence boundary', /no IRS determination (?:or recognition (?:is )?|represented)/i],
   ['Formspree visitor disclosure', /Submission is delivered by Formspree/i],
+  ['manufacturing status boundary', /No manufacturing agreement is represented/i],
 ];
 
 for (const [label, pattern] of required) {
@@ -65,6 +66,7 @@ const forbidden = [
   ['incorrect Foundation subsection case', /508\(c\)\(1\)\(a\)/],
   ['misstated utility filing', /filed utility patent/i],
   ['holding-company framing', /seven ventures as organs/i],
+  ['unverified manufacturing partner', /with our manufacturing partner/i],
   ['personal-portfolio IP framing', /portfolio['’]s deepest IP/i],
 ];
 
