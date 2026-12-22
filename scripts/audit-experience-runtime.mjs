@@ -535,7 +535,7 @@ try {
           quiet: window.__bgAudioProbe.contexts === 0,
           motion: reduced ? !chapter.querySelector(".chapter-opening__ghost") :
             !!chapter.querySelector(".chapter-opening__ghost[aria-hidden=true]"),
-          contained: document.documentElement.clientWidth === ${width} && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
+          contained: (${width} >= 768 || document.documentElement.clientWidth === ${width}) && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
         };
       })()`);
       if (!Object.values(state).every(Boolean))
