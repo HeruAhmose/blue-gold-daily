@@ -422,7 +422,28 @@ try {
     }
     await cdp.send("Page.navigate", { url: BASE + "join.html" });
     await ready("location.pathname.endsWith('/join.html') && !location.hash && document.readyState === 'complete' && !document.activeElement.matches('#waitForm, #partnerForm')");
-    return { width, mobile, verified };
+    const returnPoint = await cdp.eval(`(() => {
+      const link = document.querySelector("page-pager a.n");
+      if (!link || link.getAttribute("href") !== "index.html" ||
+          link.querySelector(".k")?.textContent !== "Return to start →" ||
+          link.querySelector(".t")?.textContent !== "Threshold") return null;
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+      if (!${mobile}) link.focus({ preventScroll: true });
+      const r = link.getBoundingClientRect();
+      const x = r.x + r.width / 2, y = r.y + r.height / 2;
+      return link.contains(document.elementFromPoint(x, y)) &&
+        (${mobile} || document.activeElement === link) ? { x, y } : null;
+    })()`);
+    if (!returnPoint) throw new Error("final Join pager does not offer a usable return to Threshold");
+    if (mobile) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [returnPoint] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    } else {
+      await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+      await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+    }
+    await ready("location.pathname.endsWith('/index.html') && !location.hash && !!document.querySelector('#threshold')");
+    return { width, mobile, verified, returnedToThreshold: true };
   }
   const joinDesktop = await verifyJoinLinks(1440, 1000);
   const joinMobile = await verifyJoinLinks(390, 844);
