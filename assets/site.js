@@ -86,7 +86,7 @@ customElements.define('site-nav', class extends HTMLElement{
       t.setAttribute('aria-expanded',open?'true':'false');
       t.textContent=open?'Close':'Menu';
     }
-    t.addEventListener('click',function(){setMenu(!l.classList.contains('open'));});
+    t.addEventListener('click',function(e){var open=!l.classList.contains('open');setMenu(open);if(open&&e.detail===0)l.querySelector('a[href]')?.focus();});
     this.addEventListener('keydown',function(e){
       if(e.key==='Escape'&&l.classList.contains('open')){
         setMenu(false);
