@@ -7,7 +7,7 @@
  * The claims discipline in the technical package is only worth something if it
  * survives contact with a hurried copy edit at 11pm. This encodes it: FDA
  * structure/function boundaries, the locked colorant decision, the hemp
- * position, and the Pharmactive trademark attribution are all enforced by CI
+ * position, and accurate attribution of the branded study ingredient are all enforced by CI
  * rather than by memory.
  *
  * Exit 1 on any violation. Wire it into the deploy workflow and a prohibited
@@ -51,7 +51,10 @@ const FORBIDDEN = [
 
   // --- trademark attribution ---
   { re: /Affron-(equivalent|comparable)/i,
-    why: 'Lepticrosalides® is trademarked and patent-protected; use "Affron®" and state single-sourcing' },
+    why: 'use the study ingredient name when citing research; do not claim an equivalent supplier or input' },
+
+  // --- ingredient evidence is not finished-product evidence ---
+  { re: /(?:matching the dose used|trademark under a granted patent|cannot be specified to a generic supplier|our category sits inside its authorized uses)/i, why: 'do not infer formulation equivalence, supplier exclusivity, or finished-product authorization from an external source' },
 
   // --- fabricated validation ---
   { re: /\b(Oak Ridge|NIST|Argonne|Sandia|Los Alamos)\b/i,

@@ -52,8 +52,8 @@ survives a hurried copy edit at 11pm. So it is encoded rather than remembered:
 - no psychedelic or vision-inducing framing
 - hemp stays hempseed-derived only — CBD may appear only inside a negation
 - Gardenia blue stays excluded (soy allergen, weaker heat and acid stability)
-- `Affron®`, never "Affron-comparable" — Lepticrosalides® is trademarked and
-  patent-protected
+- `Affron®` identifies the branded ingredient when cited in external research;
+  do not imply equivalence, a supplier agreement, or finished-product validation
 - no fabricated institutional validation, no unfilled placeholders
 
 It is negation-aware, so the FDA disclaimer keeps its "not intended to
