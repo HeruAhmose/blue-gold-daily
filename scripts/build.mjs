@@ -5,7 +5,8 @@
  * The static site needs no bundling; the one thing it does need is its real
  * domain baked into canonical URLs, og:url, sitemap and robots. Those come from
  * SITE_URL at deploy time, with the observed working Pages URL as the
- * explicit fallback. The source HTML's planned domain is only a replacement token.
+ * explicit fallback. The retired custom domain in source HTML is only a replacement token,
+ * never a deployment target.
  *
  * The build also injects a page-specific Content Security Policy. Inline
  * JavaScript is allowed only when its exact SHA-256 hash matches the built
@@ -27,6 +28,19 @@ const OUT = 'dist';
 
 if (!/^https:\/\//.test(SITE)) {
   console.error(`✗ SITE_URL must be an https URL (got "${SITE}")`);
+  process.exit(1);
+}
+
+let siteHost;
+try {
+  siteHost = new URL(SITE).hostname.toLowerCase().replace(/\.$/, '');
+} catch {
+  console.error('✗ SITE_URL is not a valid deployment URL.');
+  process.exit(1);
+}
+const retiredHost = new URL(PLACEHOLDER).hostname;
+if (siteHost === retiredHost || siteHost.endsWith('.' + retiredHost)) {
+  console.error('✗ Retired Blue-Gold hostname is not a deployment target. Use the verified GitHub Pages URL.');
   process.exit(1);
 }
 
@@ -91,5 +105,5 @@ if (existsSync(regPath)) {
 
 console.log(`build: ${pages.length} pages → ${OUT}/  (SITE_URL ${SITE})`);
 if (!process.env.SITE_URL) {
-  console.log('  note: using the public Pages fallback. Set SITE_URL only for a verified custom deployment.');
+  console.log('  note: using the public Pages fallback. Set SITE_URL only for a separately verified, non-retired deployment.');
 }

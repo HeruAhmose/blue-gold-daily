@@ -64,6 +64,15 @@ jobs:
             exit 1
           fi
           echo "BLUE_GOLD_CANONICAL_FALLBACK=PASS"
+          sha256sum dist/index.html dist/sitemap.xml dist/robots.txt >/tmp/bluegold-canonical.sha256
+          for retired in 'https://bluegolddaily.com' 'https://WWW.BlueGoldDaily.com./nested' 'https://bluegolddaily.com:443'; do
+            if SITE_URL="$retired" npm run build; then
+              echo "::error::Retired deployment hostname was accepted."
+              exit 1
+            fi
+          done
+          sha256sum --check /tmp/bluegold-canonical.sha256
+          echo "BLUE_GOLD_RETIRED_DOMAIN_REJECTION=PASS"
 
       - name: Build
         env:

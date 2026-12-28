@@ -47,7 +47,7 @@ jobs:
 
       - name: Build canonical static artifact
         env:
-          SITE_URL: https://bluegolddaily.com
+          SITE_URL: https://heruahmose.github.io/blue-gold-daily
         run: npm run build
 
       - name: Verify built listening layer and favicon
