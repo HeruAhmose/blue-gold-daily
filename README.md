@@ -66,13 +66,14 @@ clean site passes.
 
 ## Deploy
 
-The verified public entry is [GitHub Pages](https://heruahmose.github.io/blue-gold-daily/). Set
-`SITE_URL` for an explicitly verified deployment; when unset, the build defaults
-to this Pages URL. The planned `bluegolddaily.com` domain is not a certified public
-endpoint: the December 14, 2026 hosted browser audit could not navigate to its
-seven pages. Do not switch canonical metadata until DNS and HTTPS are independently
-verified. `scripts/build.mjs` injects the selected URL into canonical tags, `og:url`,
-sitemap, robots, and the ecosystem registry at build time.
+The verified public entry and canonical deployment is [GitHub Pages](https://heruahmose.github.io/blue-gold-daily/).
+The former custom-domain plan is retired; it is not a service endpoint or pending
+deployment. Its legacy source literal remains only as a build-time replacement token.
+`scripts/build.mjs` rejects that retired hostname and subdomains if selected as
+`SITE_URL`, before touching build output. No DNS or registrar action is required for
+the working Pages site. Any future unrelated custom deployment would need separate
+authorization and independent DNS/HTTPS verification. The build injects the selected
+verified URL into canonical tags, `og:url`, sitemap, robots, and the ecosystem registry.
 
 | Secret / variable | Type | Needed for |
 |---|---|---|
