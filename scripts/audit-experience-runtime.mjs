@@ -621,7 +621,49 @@ try {
   }
   await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:false});
   console.log("BLUEGOLD_PHI_ATLAS=PASS (45 visual/interaction checks)");
+  // Real keyboard events exercise the first skip link on every authored public page.
+  const skipLinks = [];
+  for (const width of [1440, 390]) {
+    for (const path of width === 1440
+      ? ["", "product.html", "layers.html", "science.html", "organism.html", "mission.html", "join.html"]
+      : [""]) {
+      await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:width===390?844:1000,deviceScaleFactor:1,mobile:width===390});
+      await cdp.send("Page.navigate",{url:BASE+path});
+      let ready = false;
+      for (let attempt=0;attempt<40;attempt++) {
+        try {
+          ready=await cdp.eval(`location.href===${JSON.stringify(BASE+path)} && document.readyState==="complete" && !!document.querySelector('a.sr[href="#main"]')`);
+        } catch {}
+        if (ready) break;
+        await sleep(250);
+      }
+      if (!ready) throw Error("Skip link page did not settle "+path);
+      await cdp.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9});
+      await cdp.send("Input.dispatchKeyEvent",{type:"keyUp",key:"Tab",code:"Tab",windowsVirtualKeyCode:9});
+      const focused=await cdp.eval(`(() => {
+        const link=document.querySelector('a.sr[href="#main"]'),r=link.getBoundingClientRect(),s=getComputedStyle(link);
+        return {focused:document.activeElement===link,visible:link.matches(":focus-visible"),width:r.width,height:r.height,
+          inViewport:r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth,
+          hit:link.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),
+          clip:s.clip,foreground:s.color,background:s.backgroundColor};
+      })()`);
+      if (!focused.focused||!focused.visible||focused.width<44||focused.height<24||!focused.inViewport||!focused.hit||focused.clip!=="auto"||
+          focused.foreground!=="rgb(8, 7, 10)"||focused.background!=="rgb(240, 196, 99)")
+        throw Error("Skip link focus visibility "+width+"/"+path+" "+JSON.stringify(focused));
+      await cdp.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+      await cdp.send("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+      let activated=false;
+      for(let attempt=0;attempt<20;attempt++){
+        if(await cdp.eval('location.hash==="#main" && !!document.querySelector("main#main")')){activated=true;break;}
+        await sleep(50);
+      }
+      if(!activated) throw Error("Skip link navigation "+width+"/"+path);
+      skipLinks.push({width,path,focused,activated});
+    }
+  }
+  console.log("BLUEGOLD_SKIP_LINK_KEYBOARD=PASS ("+skipLinks.length+" page/viewport checks)");
   const report = {
+    skipLinks,
     layerAtlas,
     chapterOpenings,
     joinDesktop,
