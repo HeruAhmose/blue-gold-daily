@@ -21,8 +21,10 @@
       "role": "Human / founder",
       "url": "https://heruahmose.github.io/peoples-portfolio/",
       "primary": true,
-      "stage": "live",
-      "blurb": "The human story, research practice, and work behind the TRAI organism."
+      "stage": "public-portfolio",
+      "blurb": "A public professional portfolio presenting the human story, project evidence and lineage; not a live service integration.",
+      "websiteAvailability": "public-page",
+      "initiativeStage": "public-portfolio"
     },
     {
       "id": "trai",
@@ -32,8 +34,10 @@
       "url": "https://heruahmose.github.io/trai-portfolio/",
       "urlEnv": "VITE_URL_TRAI",
       "primary": true,
-      "stage": "live",
-      "blurb": "One living Sovereignty Stack of seven independently viable, mutually reinforcing organs."
+      "stage": "public-initiative-portfolio",
+      "blurb": "A public portfolio connects the initiative’s concepts and research; this directory does not certify active operations for every venture.",
+      "websiteAvailability": "public-page",
+      "initiativeStage": "public-initiative-portfolio"
     },
     {
       "id": "tamerian",
@@ -42,8 +46,10 @@
       "role": "Material sovereignty",
       "url": "https://tamerian-materials.com/",
       "primary": false,
-      "stage": "live",
-      "blurb": "Bio-derived multifunctional composites for self-powered sensing. Historical U.S. provisional filing 63/934,269, December 11, 2025."
+      "stage": "research-concept",
+      "blurb": "Materials research, proposed structures and explanatory demonstrations; no physical performance qualification asserted.",
+      "websiteAvailability": "public-page",
+      "initiativeStage": "research-concept"
     },
     {
       "id": "bluegold",
@@ -54,7 +60,9 @@
       "urlEnv": "URL_BLUEGOLD",
       "primary": true,
       "stage": "pre-launch",
-      "blurb": "A saffron-hemp ready-to-drink tea."
+      "blurb": "Formulation and cultural design concept; no finished retail product, verified clinical effects or production readiness asserted.",
+      "websiteAvailability": "public-page",
+      "initiativeStage": "pre-launch"
     },
     {
       "id": "califia",
@@ -63,8 +71,10 @@
       "role": "Cognitive sovereignty",
       "url": "https://heruahmose.github.io/QueenCalifia-CyberAI/",
       "primary": false,
-      "stage": "live",
-      "blurb": "Human-authorized, evidence-bound cybersecurity command demo."
+      "stage": "public-demo",
+      "blurb": "Public replay, synthetic classroom and dashboard preview; no live autonomous security operations, neural-model qualification or backend activation asserted.",
+      "websiteAvailability": "public-page",
+      "initiativeStage": "public-demo"
     },
     {
       "id": "techbridge",
@@ -73,8 +83,10 @@
       "role": "Community reach",
       "url": "https://techbridge-collective.org/",
       "primary": false,
-      "stage": "live",
-      "blurb": "Community technology hubs and Digital Navigators."
+      "stage": "pre-pilot",
+      "blurb": "The current site presents planned hubs, fictional learning scenarios and a measurement model; no staffed hub, active Navigator service, real intake or measured outcomes asserted.",
+      "websiteAvailability": "public-page",
+      "initiativeStage": "pre-pilot"
     },
     {
       "id": "melanina",
@@ -83,8 +95,10 @@
       "role": "Identity sovereignty",
       "url": "https://heruahmose.github.io/trai-portfolio/melanina",
       "primary": false,
-      "stage": "building",
-      "blurb": "Hemp apparel and cultural expression."
+      "stage": "early-development",
+      "blurb": "Early-stage hemp apparel and cultural design concept; no manufactured products or retail readiness asserted.",
+      "websiteAvailability": "public-page",
+      "initiativeStage": "early-development"
     },
     {
       "id": "melanation",
@@ -93,8 +107,10 @@
       "role": "Mobility sovereignty",
       "url": "https://heruahmose.github.io/trai-portfolio/mela-nation",
       "primary": false,
-      "stage": "building",
-      "blurb": "Last-mile logistics and community access."
+      "stage": "early-development",
+      "blurb": "Early-development mobility and logistics concept; operating routes or completed deliveries are not represented.",
+      "websiteAvailability": "public-page",
+      "initiativeStage": "early-development"
     },
     {
       "id": "foundation",
@@ -103,8 +119,34 @@
       "role": "Regenerative return",
       "url": "https://heruahmose.github.io/trai-portfolio/peoples-foundation",
       "primary": false,
-      "stage": "building",
-      "blurb": "States that it operates under §508(c)(1)(A); no IRS determination or recognition is represented."
+      "stage": "entity-formed",
+      "blurb": "EIN obtained; tax-exempt status pending counsel confirmation. No IRS determination or recognition is represented.",
+      "websiteAvailability": "public-page",
+      "initiativeStage": "entity-formed"
+    }
+  ],
+  "registryRevision": "TRAI-public-connectivity-r01",
+  "registrySha256": "9a0696f9220419d2a2fa313a4dad9b1c8092a495292f66fc340f0e539ab497c3",
+  "companions": [
+    {
+      "id": "nu-ta-meri",
+      "label": "Nu Ta Meri · Meridian arrival",
+      "url": "https://heruahmose.github.io/trai-portfolio/nu-ta-meri/#meridian-arrival"
+    },
+    {
+      "id": "trai-coin",
+      "label": "TRAI Coin · Decision ledger",
+      "url": "https://heruahmose.github.io/trai-portfolio/trai-coin/#decision-ledger"
+    },
+    {
+      "id": "aether-public-lab",
+      "label": "Aether Genesis · Public resonance lab",
+      "url": "https://heruahmose.github.io/trai-portfolio/research/#aether-resonance-lab"
+    },
+    {
+      "id": "living-blueprint",
+      "label": "The Living Blueprint · Venture directory",
+      "url": "https://heruahmose.github.io/trai-portfolio/studio/index.html#ventures"
     }
   ]
 }
