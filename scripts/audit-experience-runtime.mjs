@@ -662,7 +662,45 @@ try {
     }
   }
   console.log("BLUEGOLD_SKIP_LINK_KEYBOARD=PASS ("+skipLinks.length+" page/viewport checks)");
+  // Short landscape and tablet credit links must remain pointer-reachable:
+  // their caption must not sit in a lower stacking context than the text wrap.
+  const mastheadCredits = [];
+  for (const [width,height] of [[768,1024],[844,390]]) {
+    await cdp.send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:true});
+    await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
+    for (const path of ["product.html","layers.html","organism.html","science.html","mission.html","join.html"]) {
+      await cdp.send("Page.navigate",{url:BASE+path});
+      let ready=false;
+      for(let attempt=0;attempt<40;attempt++){
+        try{ready=await cdp.eval(`location.href===${JSON.stringify(BASE+path)} && document.readyState==="complete" && !!document.querySelector('.mast-plate figcaption a')`);}catch{}
+        if(ready)break;
+        await sleep(250);
+      }
+      if(!ready)throw Error("Masthead credits page did not settle "+path);
+      const count=await cdp.eval("document.querySelectorAll('.mast-plate figcaption a').length");
+      if(count!==(path==="product.html"?2:3))throw Error("Masthead credit coverage "+path);
+      for(let index=0;index<count;index++){
+        const state=await cdp.eval(`(async()=>{const a=document.querySelectorAll('.mast-plate figcaption a')[${index}];
+          a.scrollIntoView({block:'center',inline:'center',behavior:'instant'});a.focus({preventScroll:true});
+          await new Promise(ok=>requestAnimationFrame(ok));const r=a.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+          window.__mastheadCreditProof=null;
+          a.addEventListener('click',event=>{window.__mastheadCreditProof={trusted:event.isTrusted,href:a.href,prevented:event.defaultPrevented};event.preventDefault();},{once:true});
+          return{x,y,href:a.href,focused:document.activeElement===a,hit:a.contains(document.elementFromPoint(x,y)),inViewport:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight};
+        })()`);
+        if(!state.focused||!state.hit||!state.inViewport)throw Error("Masthead credit obstructed "+width+"/"+path+"/"+index+" "+JSON.stringify(state));
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:state.x,y:state.y}]});
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+        await sleep(50);
+        const proof=await cdp.eval("window.__mastheadCreditProof");
+        if(!proof?.trusted||proof.prevented||proof.href!==state.href)throw Error("Masthead credit activation "+path+"/"+index);
+        mastheadCredits.push({width,height,path,index,href:state.href,focused:state.focused,hit:state.hit,trusted:proof.trusted});
+      }
+    }
+  }
+  await cdp.send("Emulation.setTouchEmulationEnabled",{enabled:false});
+  console.log("BLUEGOLD_MASTHEAD_CREDITS=PASS ("+mastheadCredits.length+" native touch checks)");
   const report = {
+    mastheadCredits,
     skipLinks,
     layerAtlas,
     chapterOpenings,
