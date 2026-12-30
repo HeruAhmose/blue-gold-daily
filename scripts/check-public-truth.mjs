@@ -95,11 +95,11 @@ if (existsSync(ecosystemPath) && existsSync(organismPath)) {
 
   const contracts = [
     [ecosystem.organization.doctrine === 'Mandate of Mistrust', 'registry doctrine'],
-    [property('tamerian')?.blurb.startsWith('Bio-derived multifunctional composites for self-powered sensing.'), 'Tamerian positioning'],
+    [property('tamerian')?.blurb === 'Materials research, proposed structures and explanatory demonstrations; no physical performance qualification asserted.' && world('tamerian')?.synopsis === property('tamerian')?.blurb, 'Tamerian positioning'],
     [property('califia')?.url === 'https://heruahmose.github.io/QueenCalifia-CyberAI/', 'Queen Califia registry route'],
-    [/human-authorized/i.test(property('califia')?.blurb || ''), 'Queen Califia authority boundary'],
+    [property('califia')?.blurb === 'Public replay, synthetic classroom and dashboard preview; no live autonomous security operations, neural-model qualification or backend activation asserted.' && world('califia')?.thesis === 'Human-authorized public cybersecurity classroom and preview.', 'Queen Califia authority boundary'],
     [/no IRS determination/i.test(property('foundation')?.blurb || ''), 'Foundation registry boundary'],
-    [/independently viable, mutually reinforcing/i.test(world('trai')?.synopsis || ''), 'TRAI organism relationship'],
+    [world('trai')?.synopsis === 'A public portfolio connects the initiative’s concepts and research; this directory does not certify active operations for every venture.' && property('trai')?.blurb === world('trai')?.synopsis, 'TRAI organism relationship'],
     [/human-authorized/i.test(world('califia')?.thesis || ''), 'Queen Califia organism authority boundary'],
     [/no IRS determination/i.test(world('foundation')?.status || ''), 'Foundation organism status'],
   ];
